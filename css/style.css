@@ -1,0 +1,85 @@
+body {
+    font-family: sans-serif;
+    background-color: #f4f4f4;
+    padding: 20px;
+}
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.controls { margin-bottom: 10px; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+    min-width: 80px;
+}
+th { background-color: #f9f9f9; }
+
+/* 従業員用テーブル */
+.shift-cell {
+    cursor: pointer;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #ccc;
+    user-select: none; /* テキスト選択を防ぐ */
+}
+.shift-cell.selected {
+    color: #007bff; /* チェック（○）の色 */
+    background-color: #e6f7ff; /* ← 「○」のセルの背景色（薄い青）を追加 */
+}
+.comment-btn {
+    cursor: pointer;
+    padding: 5px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #f0f0f0;
+}
+.comment-btn.filled {
+    background-color: #fffbe6; /* コメントありの色 */
+    border-color: #ffe58f;
+}
+
+/* 管理者用テーブル */
+.admin-cell {
+    text-align: left;
+    vertical-align: top;
+    font-size: 0.9rem;
+}
+.admin-cell span {
+    display: block;
+    margin-bottom: 4px;
+    padding: 3px;
+    border: 1px solid transparent;
+}
+.admin-cell span.has-comment {
+    border-color: #ffb300; /* 管理者画面でのコメントありの囲い */
+    background-color: #fffbe6;
+    cursor: pointer;
+}
+
+.submit-btn {
+    padding: 10px 20px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+#message-area { margin-top: 15px; font-weight: bold; }
+
+.holiday-gap-row td {
+    border: none;
+    height: 10px;
+    padding: 0;
+    background-color: #f0f2f5; /* 背景色と同じにして隙間に見せる */
+}
