@@ -9,7 +9,9 @@ if (empty($database_url)) {
     exit;
 }
 
-// DATABASE_URL をPHPのPDOが理解できる形式に変換
+// ★★★ ここからが修正点（`gethostbyname` を削除） ★★★
+
+// DATABASE_URL (postgresql://user:pass@host:port/db?sslmode=require) をPHPのPDOが理解できる形式に変換
 try {
     // 1. URLをパース（分解）する
     $db_parts = parse_url($database_url);
@@ -20,12 +22,6 @@ try {
 
     // 2. 必要な情報を取り出す
     $db_host = $db_parts['host'];
-    
-    // ★★★ ここからが修正点 ★★★
-    // ホスト名からIPv4アドレスを強制的に解決する
-    $db_ip = gethostbyname($db_host);
-    // ★★★ 修正ここまで ★★★
-    
     $db_port = $db_parts['port'];
     $db_name = ltrim($db_parts['path'], '/'); // 先頭の '/' を削除
     $db_user = $db_parts['user'];
@@ -36,14 +32,16 @@ try {
     $sslmode = $query_parts['sslmode'] ?? 'disable';
 
     // 4. PHPのPDOが要求する 'pgsql:' 形式のDSNを組み立てる
-    // ★★★ host= ではなく、 hostaddr= を使う ★★★
-    $dsn = "pgsql:hostaddr=$db_ip;port=$db_port;dbname=$db_name;sslmode=$sslmode";
+    // （host= にホスト名をそのまま使う。DockerfileがIPv4を優先してくれます）
+    $dsn = "pgsql:host=$db_host;port=$db_port;dbname=$db_name;sslmode=$sslmode";
 
 } catch (Exception $e) {
     header('Content-Type: application/json');
     echo json_encode(['error' => 'DATABASE_URLの解析に失敗しました: ' . $e->getMessage()]);
     exit;
 }
+
+// ★★★ 修正ここまで ★★★
 
 
 try {
