@@ -9,18 +9,46 @@ if (empty($database_url)) {
     exit;
 }
 
+// ★★★ ここからが修正点 ★★★
+
+// DATABASE_URL (postgresql://user:pass@host:port/db?sslmode=require) をPHPのPDOが理解できる形式に変換
 try {
-    // ★★★ 接続形式を元に戻す ★★★
-    // parse_url() を使わずに、DATABASE_URLをそのままDSNとして使用
-    // （Dockerfileでドライバがインストールされた今、これが動くはずです）
-    $dsn = $database_url;
-    
-    // PDO (PHP Data Objects) を使った接続
-    // DSN(URL)にユーザー名とパスワードが含まれているため、第2・第3引数は null
+    // 1. URLをパース（分解）する
+    $db_parts = parse_url($database_url);
+
+    if ($db_parts === false) {
+        throw new Exception("DATABASE_URL の形式が正しくありません。");
+    }
+
+    // 2. 必要な情報を取り出す
+    $db_host = $db_parts['host'];
+    $db_port = $db_parts['port'];
+    $db_name = ltrim($db_parts['path'], '/'); // 先頭の '/' を削除
+    $db_user = $db_parts['user'];
+    $db_pass = $db_parts['pass'];
+
+    // 3. SSL設定もURLから取得する
+    parse_str($db_parts['query'] ?? '', $query_parts);
+    $sslmode = $query_parts['sslmode'] ?? 'disable'; // デフォルトは 'disable'
+
+    // 4. PHPのPDOが要求する 'pgsql:' 形式のDSN（接続文字列）を組み立てる
+    $dsn = "pgsql:host=$db_host;port=$db_port;dbname=$db_name;sslmode=$sslmode";
+
+} catch (Exception $e) {
+    header('Content-Type: application/json');
+    echo json_encode(['error' => 'DATABASE_URLの解析に失敗しました: ' . $e->getMessage()]);
+    exit;
+}
+
+// ★★★ 修正ここまで ★★★
+
+
+try {
+    // 組み立てた DSN と、ユーザー名・パスワードを個別に渡す
     $pdo = new PDO(
         $dsn,
-        null, // ユーザー名 (URLに含まれる)
-        null, // パスワード (URLに含まれる)
+        $db_user,
+        $db_pass,
         [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
