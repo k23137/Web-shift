@@ -10,24 +10,25 @@ if (empty($database_url)) {
 }
 
 try {
-    // ★ ドライバを 'pgsql:' に、DSN（接続情報）を $database_url そのものに変更
     $dsn = $database_url;
-    
-    // PDO (PHP Data Objects) を使った接続
-    // DSN(URL)にユーザー名とパスワードが含まれているため、第2・第3引数は null にします
     $pdo = new PDO(
         $dsn,
-        null, // ユーザー名 (URLに含まれる)
-        null, // パスワード (URLに含まれる)
+        null, 
+        null, 
         [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]
     );
 } catch (PDOException $e) {
+    // ★★★ デバッグのため、本当のエラーメッセージを画面に表示する ★★★
     header('Content-Type: application/json');
-    echo json_encode(['error' => 'データベース接続に失敗しました。管理者に連絡してください。']);
-    error_log('Database Connection Error: ' . $e->getMessage());
+
+    // $e->getMessage() には "SQLSTATE[...]" から始まる詳細なエラーが含まれます
+    $error_detail = $e->getMessage(); 
+
+    echo json_encode(['error' => 'デバッグ情報: ' . $error_detail]);
+    error_log('Database Connection Error: ' . $error_detail);
     exit;
 }
 
