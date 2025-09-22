@@ -47,7 +47,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <th>曜日</th>
                         <th>昼</th>
                         <th>夜</th>
-                        <th>コメント</th>
                     </tr>
                 </thead>
                 <tbody>
