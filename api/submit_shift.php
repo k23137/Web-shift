@@ -9,7 +9,7 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-// (2) セッションからユーザーIDを取得 (テスト用コードは削除)
+// (2) セッションからユーザーIDを取得
 $user_id = $_SESSION['user_id'];
 
 // (3) JavaScriptから送信されたJSONデータを取得
@@ -25,14 +25,19 @@ if (!$data) {
 $pdo->beginTransaction();
 try {
     // データを1行ずつ処理 (14日分ループ)
+    
+    // ★★★ ここからが修正点（PostgreSQLの構文に変更） ★★★
+    // MySQL: ON DUPLICATE KEY UPDATE ...
+    // PostgreSQL: ON CONFLICT (unique_key_columns) DO UPDATE SET ...
     $stmt = $pdo->prepare(
-        "INSERT INTO shift_submissions (user_id, shift_date, day_shift, night_shift, comment) 
-        VALUES (:user_id, :shift_date, :day_shift, :night_shift, :comment)
-        ON DUPLICATE KEY UPDATE 
-            day_shift = VALUES(day_shift), 
-            night_shift = VALUES(night_shift), 
-            comment = VALUES(comment)"
+        "INSERT INTO public.shift_submissions (user_id, shift_date, day_shift, night_shift, comment) 
+         VALUES (:user_id, :shift_date, :day_shift, :night_shift, :comment)
+         ON CONFLICT (user_id, shift_date) DO UPDATE SET 
+            day_shift = EXCLUDED.day_shift, 
+            night_shift = EXCLUDED.night_shift, 
+            comment = EXCLUDED.comment"
     );
+    // ★★★ 修正ここまで ★★★
 
     foreach ($data as $submission) {
         $stmt->execute([
@@ -53,6 +58,8 @@ try {
     // (6) エラーが発生したらロールバック（変更を取消）
     $pdo->rollBack();
     header('Content-Type: application/json');
+    
+    // ★デバッグ用に詳細なエラーを返すようにしておきます
     echo json_encode(['error' => 'データベース保存エラー: ' . $e->getMessage()]);
 }
 ?>
