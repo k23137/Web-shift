@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // (2) 管理者テーブル生成
     function generateAdminTable(startDateString, shiftData) {
+        // ★ `data-label` が不要になったため、テーブル生成ロジックをシンプルに戻す
         let tableHtml = `
             <table class="shift-table">
                 <thead>
@@ -81,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 const dailyData = shiftData[dateStr] || { day: [], night: [] };
 
-                // ★ data-label を削除したシンプルなHTMLに戻す
+                // ★ data-label を削除したシンプルなHTML
                 tableHtml += `
                     <tr data-date="${dateStr}">
                         <td>${month}/${day}</td>
@@ -94,9 +95,8 @@ document.addEventListener('DOMContentLoaded', () => {
             
             currentDate.setDate(currentDate.getDate() + 1);
         }
-        tableHtml += `</tbody></table>`; // <table>で閉じる
+        tableHtml += `</tbody></table>`;
         
-        // ★ tableContainer を直接書き換える
         tableContainer.innerHTML = tableHtml;
     }
 

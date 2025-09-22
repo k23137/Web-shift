@@ -4,9 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const shiftForm = document.getElementById('shift-form');
     const messageArea = document.getElementById('message-area');
 
-    // テーブルにCSS用のクラスを追加
-    tableContainer.innerHTML = '<table class="shift-table"></table>';
-
     startDateInput.valueAsDate = new Date();
     generateShiftTable(startDateInput.value);
 
@@ -18,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function generateShiftTable(startDateString) {
         if (!startDateString) return;
 
+        // ★ `data-label` が不要になったため、テーブル生成ロジックをシンプルに戻す
         let tableHtml = `
             <table class="shift-table">
                 <thead>
@@ -63,14 +61,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 
-                // <td> に data-label を追加
+                // ★ data-label を削除したシンプルなHTML
                 tableHtml += `
                     <tr data-date="${dateStr}">
-                        <td data-label="日付">${month}/${day}</td>
-                        <td data-label="曜日">${dayOfWeekString}</td>
-                        <td class="shift-cell" data-shift-type="day" data-label="昼"></td>
-                        <td class="shift-cell" data-shift-type="night" data-label="夜"></td>
-                        <td data-label="コメント">
+                        <td>${month}/${day}</td>
+                        <td>${dayOfWeekString}</td>
+                        <td class="shift-cell" data-shift-type="day"></td>
+                        <td class="shift-cell" data-shift-type="night"></td>
+                        <td>
                             <button type="button" class="comment-btn">記入</button>
                             <input type="hidden" class="comment-input" value="">
                         </td>
@@ -80,51 +78,40 @@ document.addEventListener('DOMContentLoaded', () => {
             
             currentDate.setDate(currentDate.getDate() + 1);
         }
-        tableHtml += `</tbody>`;
+        tableHtml += `</tbody></table>`; // <table>で閉じる
         
-        tableContainer.querySelector('table').innerHTML = tableHtml;
+        tableContainer.innerHTML = tableHtml;
     }
 
-    // ★★★ ここからが変更点 ★★★
-    // テーブル内のクリックイベント（イベント委任）
+    // テーブル内のクリックイベント
+    // （※「日付」セルをクリックするロジックを削除し、元の「コメントボタン」クリックのみに戻す）
     tableContainer.addEventListener('click', (e) => {
         
-        // （1）セルのクリック（'○'の付け外し）
         if (e.target.classList.contains('shift-cell')) {
             e.target.classList.toggle('selected');
             e.target.textContent = e.target.classList.contains('selected') ? '○' : '';
         }
         
-        // （2）「コメント」ボタン、または「日付」セル（:nth-child(1)）のクリック
-        const commentBtn = e.target.closest('.comment-btn');
-        // :nth-child(1) は 1番目の <td> (日付セル) を意味します
-        const dateCell = e.target.closest('td:nth-child(1)'); 
-
-        if (commentBtn || dateCell) {
+        // ★ クリック判定を .comment-btn のみに戻す
+        if (e.target.classList.contains('comment-btn')) {
             const row = e.target.closest('tr'); 
-            const commentInput = row.querySelector('.comment-input');
-            const btn = row.querySelector('.comment-btn'); // (非表示でも)ボタンの状態は更新する
-            const dateCellToUpdate = row.querySelector('td:nth-child(1)'); // 日付セルのスタイルを更新するため
-            
+            const commentInput = row.querySelector('.comment-input'); 
             const newComment = prompt('コメントを入力してください:', commentInput.value);
             
             if (newComment !== null) { 
                 commentInput.value = newComment; 
                 if (newComment.trim() !== '') {
-                    btn.textContent = '修正'; 
-                    btn.classList.add('filled');
-                    dateCellToUpdate.classList.add('comment-filled'); // ★日付セルにクラス追加
+                    e.target.textContent = '修正'; 
+                    e.target.classList.add('filled'); 
                 } else {
-                    btn.textContent = '記入'; 
-                    btn.classList.remove('filled');
-                    dateCellToUpdate.classList.remove('comment-filled'); // ★日付セルからクラス削除
+                    e.target.textContent = '記入'; 
+                    e.target.classList.remove('filled');
                 }
             }
         }
     });
-    // ★★★ 変更ここまで ★★★
 
-    // （3）フォーム送信時の処理
+    // フォーム送信時の処理
     shiftForm.addEventListener('submit', (e) => {
         e.preventDefault(); 
         const rows = tableContainer.querySelectorAll('tbody tr');

@@ -86,7 +86,8 @@ th { background-color: #f9f9f9; }
 }
 
 
-/* ★★★ ここからスマホ対応CSS（「日付＝コメント」版） ★★★ */
+/* ★★★ ここからスマホ対応CSS（「縮小PCレイアウト」版） ★★★ */
+
 @media screen and (max-width: 768px) {
 
     /* コンテナの左右の余白を最小限にする */
@@ -94,35 +95,22 @@ th { background-color: #f9f9f9; }
         padding-left: 5px;
         padding-right: 5px;
     }
-
-    /* ★「コメント」列（5列目）を非表示にする */
-    .shift-table th:nth-child(5),
-    .shift-table td:nth-child(5) {
-        display: none;
-    }
-
-    /* ★「日付」セル（1列目）をタップ可能にする */
-    .shift-table td:nth-child(1) {
-        cursor: pointer;
-        font-weight: bold;
-    }
-
-    /* ★コメントが入力されたら日付セルの色を変える */
-    .shift-table tr td.comment-filled {
-        background-color: #fffbe6; /* 薄い黄色 */
-    }
     
-    /* 文字サイズとパディングも少し小さくする */
+    /* テーブルのフォントサイズを小さくする */
     .shift-table, .shift-table td, .shift-table th {
-        font-size: 13px; 
+        font-size: 11px; /* PC版よりかなり小さくします */
+        word-break: keep-all; /* 「コメント」などヘッダーの改行を防ぐ */
     }
+
+    /* セルの余白（パディング）を最小限にする */
     .shift-table td, .shift-table th {
-        padding: 10px 4px; /* 上下10px, 左右4px */
+        padding: 10px 3px; /* 上下10px, 左右3px */
     }
     
-    /* 隙間行は非表示に */
-    .holiday-gap-row {
-        display: none;
+    /* コメントボタンも小さくする */
+    .comment-btn {
+        padding: 4px 6px;
+        font-size: 10px;
     }
 
     /* ヘッダーのボタンも調整 */
@@ -130,6 +118,11 @@ th { background-color: #f9f9f9; }
         font-size: 0.8rem;
         padding: 5px 8px;
         margin: 5px 5px 10px 5px;
+    }
+    
+    /* 隙間行は非表示に */
+    .holiday-gap-row {
+        display: none;
     }
 }
 /* ★★★ スマホ対応CSSここまで ★★★ */
