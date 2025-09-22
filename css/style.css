@@ -83,3 +83,87 @@ th { background-color: #f9f9f9; }
     padding: 0;
     background-color: #f0f2f5; /* 背景色と同じにして隙間に見せる */
 }
+
+@media screen and (max-width: 768px) {
+    
+    /* ヘッダーのボタン（管理者メニューへ、ログアウト）を調整 */
+    .header-link {
+        font-size: 0.8rem;
+        padding: 5px 8px;
+        margin: 5px 5px 10px 5px;
+    }
+    
+    h2 {
+        font-size: 1.5rem;
+    }
+
+    /* ------------------------------ */
+    /* レスポンシブ・テーブル（カード化） */
+    /* ------------------------------ */
+
+    .shift-table {
+        border: none;
+    }
+    
+    /* テーブルのヘッダー（日付, 曜日...）を非表示に */
+    .shift-table thead {
+        display: none;
+    }
+
+    /* 各行(tr)を「カード」のように見せる */
+    .shift-table tr {
+        display: block; /* 縦積みにする */
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    /* 隙間行は非表示に */
+    .holiday-gap-row {
+        display: none;
+    }
+
+    /* セル(td)の調整 */
+    .shift-table td {
+        display: block; /* 縦積みにする */
+        text-align: right; /* 値を右寄せにする */
+        border: none;
+        border-bottom: 1px solid #eee; /* カード内の区切り線 */
+        position: relative;
+        padding-left: 50%; /* 左側にラベル用のスペースを確保 */
+    }
+    .shift-table td:last-child {
+        border-bottom: none;
+    }
+
+    /* tdのdata-label属性を使って、左側に見出し（ヘッダー）を表示 */
+    .shift-table td:before {
+        content: attr(data-label); /* data-label属性の値を取得 */
+        position: absolute;
+        left: 10px;
+        padding-right: 10px;
+        text-align: left;
+        font-weight: bold;
+        color: #333;
+    }
+
+    /* 管理者画面のセルは左寄せに戻す */
+    .shift-table td.admin-cell {
+        text-align: left;
+        padding-left: 10px; /* 左寄せなのでpadding-leftは不要 */
+    }
+    .shift-table td.admin-cell:before {
+        position: static; /* 見出しは通常の位置に */
+        float: none;
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+        padding-left: 0;
+    }
+    .admin-cell span {
+        display: inline-block; /* 横並びに戻す */
+        margin-right: 5px;
+    }
+}
+/* ★★★ スマホ対応CSSここまで ★★★ */
