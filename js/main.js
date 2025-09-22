@@ -87,13 +87,14 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // （2）「コメント」ボタン、または「日付」セルのクリック
         const commentBtn = e.target.closest('.comment-btn');
-        const dateCell = e.target.closest('td[data-label="日付"]'); // ★日付セル
+        // :nth-child(1) は 1番目の <td> (日付セル) を意味します
+        const dateCell = e.target.closest('td:nth-child(1)'); 
 
         if (commentBtn || dateCell) {
             const row = e.target.closest('tr'); 
             const commentInput = row.querySelector('.comment-input');
             const btn = row.querySelector('.comment-btn'); // (非表示でも)ボタンの状態は更新する
-            const dateCellToUpdate = row.querySelector('td[data-label="日付"]'); // ★日付セルのスタイルを更新するため
+            const dateCellToUpdate = row.querySelector('td:nth-child(1)'); // ★日付セルのスタイルを更新するため
             
             const newComment = prompt('コメントを入力してください:', commentInput.value);
             
@@ -113,12 +114,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     // ★★★ 変更ここまで ★★★
 
-    // （3）フォーム送信時の処理
+    // （3）フォーム送信時の処理（変更なし）
     shiftForm.addEventListener('submit', (e) => {
         e.preventDefault(); 
         const rows = tableContainer.querySelectorAll('tbody tr');
         const submissions = [];
-
         rows.forEach(row => {
             if (row.dataset.date) {
                 submissions.push({
@@ -129,7 +129,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
         });
-
         fetch('api/submit_shift.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

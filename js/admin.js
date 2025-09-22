@@ -1,4 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // ★ 管理者ページであることを示すクラスを body に追加
+    document.body.classList.add('admin-page');
+
     const startDateInput = document.getElementById('start-date-admin');
     const tableContainer = document.getElementById('admin-table-container');
 
@@ -22,7 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // (1) データ読み込み関数
     function loadAdminData(startDateString) {
         if (!startDateString) return;
-
         fetch(`api/get_admin_data.php?start_date=${startDateString}`)
             .then(response => response.json())
             .then(data => {
@@ -50,13 +52,11 @@ document.addEventListener('DOMContentLoaded', () => {
             </thead>
             <tbody>
         `;
-        
         const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
         let currentDate = new Date(startDateString);
         let firstThursdayFound = false;
 
         for (let i = 0; i < 14; i++) {
-
             const dayOfWeek = currentDate.getDay();
             const year = currentDate.getFullYear();
             const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
@@ -82,7 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 const dailyData = shiftData[dateStr] || { day: [], night: [] };
-
                 // <td> に data-label を追加
                 tableHtml += `
                     <tr data-date="${dateStr}">
@@ -93,22 +92,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     </tr>
                 `;
             }
-            
             currentDate.setDate(currentDate.getDate() + 1);
         }
         tableHtml += `</tbody>`;
-        
         tableContainer.querySelector('table').innerHTML = tableHtml;
     }
 
     // (3) 氏名リストをHTMLにフォーマットする関数
     function formatNames(entries) {
         if (!entries || entries.length === 0) return '';
-        
         return entries.map(entry => {
             const hasComment = entry.comment && entry.comment.trim() !== '';
             const className = hasComment ? 'has-comment' : '';
-            
             return `<span class="${className}" 
                           data-name="${escapeHTML(entry.name)}" 
                           data-comment="${escapeHTML(entry.comment || '')}">
@@ -132,7 +127,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // (4) コメントクリックでモーダル表示
     tableContainer.addEventListener('click', (e) => {
         const target = e.target.closest('span.has-comment');
-        
         if (target) {
             const date = target.closest('tr').dataset.date;
             modalTitle.textContent = `${date} - ${target.dataset.name} さんのコメント`;

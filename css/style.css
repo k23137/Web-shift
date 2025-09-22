@@ -1,17 +1,32 @@
 body {
-    font-family: sans-serif;
-    background-color: #f4f4f4;
-    padding: 20px;
+    font-family: Arial, sans-serif; /* あなたの参考CSSから拝借 */
+    margin: 20px;
+    background-color: #f0f2f5;
+    color: #333;
 }
 .container {
-    max-width: 900px;
-    margin: 0 auto;
-    background: #fff;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    max-width: 900px; /* PCでは広めに */
+    margin: 20px auto;
 }
-.controls { margin-bottom: 10px; }
+.controls { 
+    margin-bottom: 25px; 
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px; 
+    justify-content: center;
+    align-items: center;
+}
+.controls input[type="date"] {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -21,9 +36,13 @@ th, td {
     border: 1px solid #ddd;
     padding: 10px;
     text-align: center;
-    min-width: 80px;
 }
-th { background-color: #f9f9f9; }
+th { 
+    background-color: #e9ecef; 
+    color: #333;
+}
+
+/* 従業員用テーブルのセル */
 .shift-cell {
     cursor: pointer;
     font-size: 1.5rem;
@@ -35,6 +54,8 @@ th { background-color: #f9f9f9; }
     color: #007bff;
     background-color: #e6f7ff;
 }
+
+/* コメントボタン */
 .comment-btn {
     cursor: pointer;
     padding: 5px 10px;
@@ -46,6 +67,8 @@ th { background-color: #f9f9f9; }
     background-color: #fffbe6;
     border-color: #ffe58f;
 }
+
+/* 管理者用テーブルのセル */
 .admin-cell {
     text-align: left;
     vertical-align: top;
@@ -62,15 +85,20 @@ th { background-color: #f9f9f9; }
     background-color: #fffbe6;
     cursor: pointer;
 }
+
+/* 提出ボタン */
 .submit-btn {
     padding: 10px 20px;
-    background-color: #28a745;
-    color: white;
     border: none;
     border-radius: 5px;
+    background-color: #28a745;
+    color: white;
+    font-size: 1rem;
     cursor: pointer;
 }
 #message-area { margin-top: 15px; font-weight: bold; }
+
+/* 隙間行 */
 .holiday-gap-row td {
     border: none;
     height: 10px;
@@ -78,21 +106,88 @@ th { background-color: #f9f9f9; }
     background-color: #f0f2f5;
 }
 
-/* ★★★ ここからスマホ対応CSS（「日付＝コメント」版） ★★★ */
+/* ヘッダーのリンクボタン */
+.header-link {
+    float: right;
+    margin: 0 0 15px 10px;
+    border: 1px solid #ccc;
+    padding: 5px 10px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    color: #333;
+}
+.header-link:hover { opacity: 0.8; }
+.admin-link {
+    background-color: #ffc107;
+    border-color: #e6ac00;
+}
+
+/* ★★★ ここからスマホ対応（「日付＝コメント」版） ★★★ */
 
 @media screen and (max-width: 768px) {
     
-    .header-link {
-        font-size: 0.8rem;
-        padding: 5px 8px;
-        margin: 5px 5px 10px 5px;
-    }
+    body { margin: 10px; }
+    .container { padding: 15px; }
     h2 { font-size: 1.5rem; }
 
-    /* --- レスポンシブ・テーブル（カード化） --- */
-    .shift-table { border: none; }
-    .shift-table thead { display: none; }
-    .shift-table tr {
+    /* ------------------------------ */
+    /* レスポンシブ・テーブル（従業員側） */
+    /* ------------------------------ */
+    
+    /* 従業員ページのテーブルのみ */
+    body:not(.admin-page) .shift-table {
+        border: none;
+    }
+    body:not(.admin-page) .shift-table thead {
+        display: none; /* ヘッダーを非表示 */
+    }
+    body:not(.admin-page) .shift-table tr {
+        display: table-row; /* テーブル行として維持 */
+    }
+    body:not(.admin-page) .holiday-gap-row {
+        display: table-row; /* 隙間行も維持 */
+    }
+
+    /* ★「コメント」列（5列目）を非表示にする */
+    body:not(.admin-page) .shift-table th:nth-child(5),
+    body:not(.admin-page) .shift-table td:nth-child(5) {
+        display: none;
+    }
+
+    /* ★「日付」セル（1列目）をタップ可能にする */
+    body:not(.admin-page) .shift-table td:nth-child(1) {
+        cursor: pointer;
+        font-weight: bold;
+        background-color: #f9f9f9; /* ヘッダーのように見せる */
+    }
+    
+    /* ★コメントが入力されたら日付セルの色を変える */
+    body:not(.admin-page) .shift-table tr td.comment-filled {
+        background-color: #fffbe6; /* 薄い黄色 */
+    }
+
+    /* セルのフォントとパディングを調整 */
+    .shift-table, .shift-table td, .shift-table th {
+        font-size: 14px; 
+    }
+    .shift-table td, .shift-table th {
+        padding: 12px 5px; /* 上下は広く、左右は狭く */
+        white-space: nowrap; /* 「日付」なども改行させない */
+    }
+
+    /* ------------------------------ */
+    /* レスポンシブ・テーブル（管理者側） */
+    /* ------------------------------ */
+    
+    /* 管理者ページ (admin-shift-list.php) はカード型を維持 */
+    body.admin-page .shift-table {
+        border: none;
+    }
+    body.admin-page .shift-table thead {
+        display: none;
+    }
+    body.admin-page .shift-table tr {
         display: block;
         border: 1px solid #ddd;
         border-radius: 8px;
@@ -100,8 +195,10 @@ th { background-color: #f9f9f9; }
         box-shadow: 0 2px 4px rgba(0,0,0,0.05);
         overflow: hidden;
     }
-    .holiday-gap-row { display: none; }
-    .shift-table td {
+    body.admin-page .holiday-gap-row {
+        display: none;
+    }
+    body.admin-page .shift-table td {
         display: block;
         text-align: right;
         border: none;
@@ -109,8 +206,8 @@ th { background-color: #f9f9f9; }
         position: relative;
         padding: 12px 15px;
     }
-    .shift-table tr td:last-child { border-bottom: none; }
-    .shift-table td:before {
+    body.admin-page .shift-table tr td:last-child { border-bottom: none; }
+    body.admin-page .shift-table td:before {
         content: attr(data-label);
         position: absolute;
         left: 15px;
@@ -118,59 +215,23 @@ th { background-color: #f9f9f9; }
         font-weight: bold;
         color: #333;
     }
-
-    /* --- UI改善（あなたのアイデア） --- */
-
-    /* 「日付」セルをカードヘッダーのように */
-    .shift-table td[data-label="日付"] {
-        background-color: #f9f9f9;
-        font-weight: bold;
-        font-size: 1.1rem;
-        cursor: pointer; /* タップ可能に */
-    }
-    /* コメントが入力されたら日付セルの色を変える */
-    .shift-table tr td.comment-filled { /* JSがこのクラスを .td[data-label="日付"] に付けます */
-        background-color: #fffbe6; /* コメントありの色 */
-    }
-
-    /* 「曜日」セルもカードヘッダー（日付の下） */
-    .shift-table td[data-label="曜日"] {
+    body.admin-page .shift-table td[data-label="日付"],
+    body.admin-page .shift-table td[data-label="曜日"] {
         background-color: #f9f9f9;
         font-weight: bold;
         font-size: 1.1rem;
     }
-
-    /* 「昼」と「夜」のセル（トグルスイッチ風） */
-    .shift-table td.shift-cell {
-        padding-left: 15px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .shift-table td.shift-cell:before {
-        position: static;
-        font-size: 1.1rem;
-    }
-    
-    /* ★★★ 「コメント」列を非表示にする ★★★ */
-    .shift-table th:nth-child(5), /* コメントのヘッダー */
-    .shift-table td[data-label="コメント"] { /* コメントのセル */
-        display: none;
-    }
-
-    /* --- 管理者画面（一覧）の調整 --- */
-    /* （※管理者画面はこれまで通りカード型で表示されます） */
-    .shift-table td.admin-cell {
+    body.admin-page .shift-table td.admin-cell {
         text-align: left;
         padding-left: 15px;
     }
-    .shift-table td.admin-cell:before {
+    body.admin-page .shift-table td.admin-cell:before {
         position: static;
         display: block;
         font-weight: bold;
         margin-bottom: 8px;
     }
-    .admin-cell span {
+    body.admin-page .admin-cell span {
         display: inline-block;
         margin-right: 5px;
         margin-bottom: 5px;
