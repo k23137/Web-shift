@@ -4,6 +4,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const shiftForm = document.getElementById('shift-form');
     const messageArea = document.getElementById('message-area');
 
+    // テーブルにCSS用のクラスを追加
+    tableContainer.innerHTML = '<table class="shift-table"></table>';
+
     startDateInput.valueAsDate = new Date();
     generateShiftTable(startDateInput.value);
 
@@ -16,17 +19,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!startDateString) return;
 
         let tableHtml = `
-            <table class="shift-table">
-                <thead>
-                    <tr>
-                        <th>日付</th>
-                        <th>曜日</th>
-                        <th>昼</th>
-                        <th>夜</th>
-                        <th>コメント</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <thead>
+                <tr>
+                    <th>日付</th>
+                    <th>曜日</th>
+                    <th>昼</th>
+                    <th>夜</th>
+                    <th>コメント</th>
+                </tr>
+            </thead>
+            <tbody>
         `;
         
         const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
@@ -60,14 +62,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 
-                // ★ data-label を削除したシンプルなHTMLに戻す
                 tableHtml += `
                     <tr data-date="${dateStr}">
-                        <td>${month}/${day}</td>
-                        <td>${dayOfWeekString}</td>
-                        <td class="shift-cell" data-shift-type="day"></td>
-                        <td class="shift-cell" data-shift-type="night"></td>
-                        <td>
+                        <td data-label="日付">${month}/${day}</td>
+                        <td data-label="曜日">${dayOfWeekString}</td>
+                        <td class="shift-cell" data-shift-type="day" data-label="昼"></td>
+                        <td class="shift-cell" data-shift-type="night" data-label="夜"></td>
+                        <td data-label="コメント">
                             <button type="button" class="comment-btn">記入</button>
                             <input type="hidden" class="comment-input" value="">
                         </td>
@@ -77,37 +78,48 @@ document.addEventListener('DOMContentLoaded', () => {
             
             currentDate.setDate(currentDate.getDate() + 1);
         }
-        tableHtml += `</tbody></table>`; // <table>で閉じる
+        tableHtml += `</tbody>`;
         
-        // ★ tableContainer を直接書き換える
-        tableContainer.innerHTML = tableHtml;
+        tableContainer.querySelector('table').innerHTML = tableHtml;
     }
 
+    // ★★★ ここからが変更点 ★★★
     // テーブル内のクリックイベント（イベント委任）
     tableContainer.addEventListener('click', (e) => {
         
+        // （1）セルのクリック（'○'の付け外し）
         if (e.target.classList.contains('shift-cell')) {
             e.target.classList.toggle('selected');
             e.target.textContent = e.target.classList.contains('selected') ? '○' : '';
         }
         
-        if (e.target.classList.contains('comment-btn')) {
+        // （2）コメントボタン、または「日付」セルのクリック
+        const commentBtn = e.target.closest('.comment-btn');
+        const dateCell = e.target.closest('td[data-label="日付"]');
+
+        if (commentBtn || dateCell) {
             const row = e.target.closest('tr'); 
-            const commentInput = row.querySelector('.comment-input'); 
+            const commentInput = row.querySelector('.comment-input');
+            const btn = row.querySelector('.comment-btn'); // (非表示でも)ボタンの状態は更新する
+            const dateCellToUpdate = row.querySelector('td[data-label="日付"]'); // 日付セルのスタイルを更新するため
+            
             const newComment = prompt('コメントを入力してください:', commentInput.value);
             
             if (newComment !== null) { 
                 commentInput.value = newComment; 
                 if (newComment.trim() !== '') {
-                    e.target.textContent = '修正'; 
-                    e.target.classList.add('filled'); 
+                    btn.textContent = '修正'; 
+                    btn.classList.add('filled');
+                    dateCellToUpdate.classList.add('comment-filled'); // ★日付セルにクラス追加
                 } else {
-                    e.target.textContent = '記入'; 
-                    e.target.classList.remove('filled');
+                    btn.textContent = '記入'; 
+                    btn.classList.remove('filled');
+                    dateCellToUpdate.classList.remove('comment-filled'); // ★日付セルからクラス削除
                 }
             }
         }
     });
+    // ★★★ 変更ここまで ★★★
 
     // （3）フォーム送信時の処理
     shiftForm.addEventListener('submit', (e) => {
