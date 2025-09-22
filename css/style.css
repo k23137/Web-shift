@@ -84,6 +84,8 @@ th { background-color: #f9f9f9; }
     background-color: #f0f2f5; /* 背景色と同じにして隙間に見せる */
 }
 
+/* ★★★ ここからスマホ対応CSS（既存の @media ブロックと置き換える） ★★★ */
+
 @media screen and (max-width: 768px) {
     
     /* ヘッダーのボタン（管理者メニューへ、ログアウト）を調整 */
@@ -96,13 +98,13 @@ th { background-color: #f9f9f9; }
     h2 {
         font-size: 1.5rem;
     }
-
+    
     /* ------------------------------ */
     /* レスポンシブ・テーブル（カード化） */
     /* ------------------------------ */
 
     .shift-table {
-        border: none;
+        border: none; /* 元のテーブル枠線は消す */
     }
     
     /* テーブルのヘッダー（日付, 曜日...）を非表示に */
@@ -117,6 +119,7 @@ th { background-color: #f9f9f9; }
         border-radius: 8px;
         margin-bottom: 15px;
         box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        overflow: hidden; /* 角丸を効かせるため */
     }
     
     /* 隙間行は非表示に */
@@ -131,39 +134,84 @@ th { background-color: #f9f9f9; }
         border: none;
         border-bottom: 1px solid #eee; /* カード内の区切り線 */
         position: relative;
-        padding-left: 50%; /* 左側にラベル用のスペースを確保 */
+        padding: 12px 15px; /* パディングを調整 */
     }
-    .shift-table td:last-child {
-        border-bottom: none;
+    .shift-table tr td:last-child {
+        border-bottom: none; /* 最後のセルの区切り線は消す */
     }
 
     /* tdのdata-label属性を使って、左側に見出し（ヘッダー）を表示 */
     .shift-table td:before {
         content: attr(data-label); /* data-label属性の値を取得 */
         position: absolute;
-        left: 10px;
-        padding-right: 10px;
+        left: 15px;
         text-align: left;
         font-weight: bold;
         color: #333;
     }
 
-    /* 管理者画面のセルは左寄せに戻す */
+    /* --- UI改善のためのスタイル調整 --- */
+
+    /* 「日付」と「曜日」のセルをカードヘッダーのように見せる */
+    .shift-table td[data-label="日付"],
+    .shift-table td[data-label="曜日"] {
+        background-color: #f9f9f9;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+    .shift-table td[data-label="日付"] {
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    /* 「昼」と「夜」のセル（クリック領域）をトグルスイッチのように見せる */
+    .shift-table td.shift-cell {
+        padding-left: 15px; /* 左寄せに戻す */
+        display: flex; /* Flexboxを使う */
+        justify-content: space-between; /* ラベルと「○」を両端に配置 */
+        align-items: center;
+    }
+    .shift-table td.shift-cell:before {
+        position: static; /* 絶対配置をやめる */
+        font-size: 1.1rem;
+    }
+    
+    /* 「コメント」セル */
+    .shift-table td[data-label="コメント"] {
+        padding-left: 15px;
+        text-align: left; /* ボタンを左寄せに */
+    }
+    .shift-table td[data-label="コメント"]:before {
+        display: none; /* 「コメント」ラベルは不要（ボタンが明らかなため） */
+    }
+    .comment-btn {
+        width: 100%; /* ボタンをカード幅いっぱいに広げる */
+        text-align: center;
+        background-color: #f0f0f0;
+        padding: 10px;
+    }
+    .comment-btn.filled {
+        background-color: #fffbe6;
+        border-color: #ffe58f;
+    }
+
+    /* --- 管理者画面（一覧）の調整 --- */
     .shift-table td.admin-cell {
         text-align: left;
-        padding-left: 10px; /* 左寄せなのでpadding-leftは不要 */
+        padding-left: 15px;
     }
     .shift-table td.admin-cell:before {
-        position: static; /* 見出しは通常の位置に */
-        float: none;
-        display: block;
+        position: static; /* 絶対配置をやめる */
+        display: block; /* ラベルをブロック要素に */
         font-weight: bold;
-        margin-bottom: 5px;
-        padding-left: 0;
+        margin-bottom: 8px;
     }
     .admin-cell span {
-        display: inline-block; /* 横並びに戻す */
+        display: inline-block; /* 名前バッジを横並びに */
         margin-right: 5px;
+        margin-bottom: 5px;
+        font-size: 0.9rem;
+        padding: 4px 8px;
     }
 }
 /* ★★★ スマホ対応CSSここまで ★★★ */
