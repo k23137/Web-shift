@@ -217,3 +217,34 @@ th { background-color: #f9f9f9; }
     }
 }
 /* ★★★ スマホ対応CSSここまで ★★★ */
+/* ★★★ ここからスマホ対応（横スクロール）CSS（一番下に追加） ★★★ */
+
+@media screen and (max-width: 768px) {
+
+    /* テーブルを包むコンテナに横スクロールを許可 */
+    #shift-table-container {
+        overflow-x: auto; /* 横方向のスクロールを許可 */
+        -webkit-overflow-scrolling: touch; /* iOSでの滑らかなスクロール */
+    }
+    
+    /* 画面幅いっぱいに広げるため、コンテナの左右の余白を減らす */
+    .container {
+        padding: 10px;
+    }
+
+    /* テーブルの最小幅を指定して、確実に横スクロールさせる */
+    /* （「昼」「夜」「コメント」列などが縮まないようにする） */
+    table.shift-table,
+    table {
+        min-width: 600px;
+    }
+    
+    /* ヘッダーのボタンも少し小さくする */
+    .header-link {
+        font-size: 0.8rem;
+        padding: 5px 8px;
+        margin: 5px 5px 10px 5px;
+    }
+
+}
+/* ★★★ スマホ対応CSSここまで ★★★ */
