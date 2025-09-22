@@ -2,6 +2,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const startDateInput = document.getElementById('start-date-admin');
     const tableContainer = document.getElementById('admin-table-container');
 
+    // テーブルにCSS用のクラスを追加
+    tableContainer.innerHTML = '<table class="shift-table"></table>';
+
     const modal = document.getElementById('comment-modal');
     const modalTitle = document.getElementById('comment-modal-title');
     const modalBody = document.getElementById('comment-modal-body');
@@ -37,16 +40,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // (2) 管理者テーブル生成
     function generateAdminTable(startDateString, shiftData) {
         let tableHtml = `
-            <table>
-                <thead>
-                    <tr>
-                        <th>日付</th>
-                        <th>曜日</th>
-                        <th>昼</th>
-                        <th>夜</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <thead>
+                <tr>
+                    <th>日付</th>
+                    <th>曜日</th>
+                    <th>昼</th>
+                    <th>夜</th>
+                </tr>
+            </thead>
+            <tbody>
         `;
         
         const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
@@ -56,16 +58,11 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let i = 0; i < 14; i++) {
 
             const dayOfWeek = currentDate.getDay();
-
-            // ★★★ タイムゾーンバグ修正 ★★★
-            // .toISOString().split('T')[0] はタイムゾーンにより日付がズレるので使用しない
             const year = currentDate.getFullYear();
             const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
             const day = currentDate.getDate().toString().padStart(2, '0');
-            const dateStr = `${year}-${month}-${day}`; // YYYY-MM-DD形式 (ローカル)
-            // ★★★ 修正ここまで ★★★
+            const dateStr = `${year}-${month}-${day}`; 
 
-            // 隙間（定休日）のロジック
             if (dayOfWeek === 4) {
                 if (firstThursdayFound) {
                     tableHtml += `<tr class="holiday-gap-row"><td colspan="4"></td></tr>`;
@@ -73,37 +70,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 firstThursdayFound = true;
             }
 
-            // 営業日かどうかの判定ロジック
             let showRow = true;
             if (SPECIAL_DAYS_MAP.hasOwnProperty(dateStr)) {
-                // 1. 特別日マップに設定があれば、それを最優先
-                showRow = SPECIAL_DAYS_MAP[dateStr]; // true (営業) or false (休業)
+                showRow = SPECIAL_DAYS_MAP[dateStr];
             } else {
-                // 2. マップになければ、通常の定休日（火・水）かチェック
                 if (dayOfWeek === 2 || dayOfWeek === 3) {
                     showRow = false;
                 }
             }
 
-            // 最終的に showRow が true の日だけ行を生成
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 const dailyData = shiftData[dateStr] || { day: [], night: [] };
 
+                // <td> に data-label を追加
                 tableHtml += `
                     <tr data-date="${dateStr}">
-                        <td>${month}/${day}</td>
-                        <td>${dayOfWeekString}</td>
-                        <td class="admin-cell">${formatNames(dailyData.day)}</td>
-                        <td class="admin-cell">${formatNames(dailyData.night)}</td>
+                        <td data-label="日付">${month}/${day}</td>
+                        <td data-label="曜日">${dayOfWeekString}</td>
+                        <td class="admin-cell" data-label="昼">${formatNames(dailyData.day)}</td>
+                        <td class="admin-cell" data-label="夜">${formatNames(dailyData.night)}</td>
                     </tr>
                 `;
             }
             
             currentDate.setDate(currentDate.getDate() + 1);
         }
-        tableHtml += `</tbody></table>`;
-        tableContainer.innerHTML = tableHtml;
+        tableHtml += `</tbody>`;
+        
+        tableContainer.querySelector('table').innerHTML = tableHtml;
     }
 
     // (3) 氏名リストをHTMLにフォーマットする関数
