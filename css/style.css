@@ -11,7 +11,7 @@ body {
     border-radius: 8px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
-.controls { margin-bottom: 10px; }
+.controls { margin-bottom: 10px; } /* 余白を調整 */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -35,7 +35,7 @@ th { background-color: #f9f9f9; }
 }
 .shift-cell.selected {
     color: #007bff; /* チェック（○）の色 */
-    background-color: #e6f7ff; /* ← 「○」のセルの背景色（薄い青）を追加 */
+    background-color: #e6f7ff; /* 「○」のセルの背景色 */
 }
 .comment-btn {
     cursor: pointer;
@@ -77,6 +77,7 @@ th { background-color: #f9f9f9; }
 }
 #message-area { margin-top: 15px; font-weight: bold; }
 
+/* 月曜日と木曜日の間に入れる隙間（定休日行）のスタイル */
 .holiday-gap-row td {
     border: none;
     height: 10px;
@@ -84,7 +85,8 @@ th { background-color: #f9f9f9; }
     background-color: #f0f2f5; /* 背景色と同じにして隙間に見せる */
 }
 
-/* ★★★ ここからスマホ対応CSS（既存の @media ブロックと置き換える） ★★★ */
+
+/* ★★★ ここからスマホ対応CSS（一番下に追加） ★★★ */
 
 @media screen and (max-width: 768px) {
     
@@ -98,7 +100,7 @@ th { background-color: #f9f9f9; }
     h2 {
         font-size: 1.5rem;
     }
-    
+
     /* ------------------------------ */
     /* レスポンシブ・テーブル（カード化） */
     /* ------------------------------ */
