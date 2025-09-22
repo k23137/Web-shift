@@ -19,16 +19,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!startDateString) return;
 
         let tableHtml = `
-            <thead>
-                <tr>
-                    <th>日付</th>
-                    <th>曜日</th>
-                    <th>昼</th>
-                    <th>夜</th>
-                    <th>コメント</th>
-                </tr>
-            </thead>
-            <tbody>
+            <table class="shift-table">
+                <thead>
+                    <tr>
+                        <th>日付</th>
+                        <th>曜日</th>
+                        <th>昼</th>
+                        <th>夜</th>
+                        <th>コメント</th>
+                    </tr>
+                </thead>
+                <tbody>
         `;
         
         const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
@@ -62,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 
+                // <td> に data-label を追加
                 tableHtml += `
                     <tr data-date="${dateStr}">
                         <td data-label="日付">${month}/${day}</td>
@@ -93,15 +95,16 @@ document.addEventListener('DOMContentLoaded', () => {
             e.target.textContent = e.target.classList.contains('selected') ? '○' : '';
         }
         
-        // （2）コメントボタン、または「日付」セルのクリック
+        // （2）「コメント」ボタン、または「日付」セル（:nth-child(1)）のクリック
         const commentBtn = e.target.closest('.comment-btn');
-        const dateCell = e.target.closest('td[data-label="日付"]');
+        // :nth-child(1) は 1番目の <td> (日付セル) を意味します
+        const dateCell = e.target.closest('td:nth-child(1)'); 
 
         if (commentBtn || dateCell) {
             const row = e.target.closest('tr'); 
             const commentInput = row.querySelector('.comment-input');
             const btn = row.querySelector('.comment-btn'); // (非表示でも)ボタンの状態は更新する
-            const dateCellToUpdate = row.querySelector('td[data-label="日付"]'); // 日付セルのスタイルを更新するため
+            const dateCellToUpdate = row.querySelector('td:nth-child(1)'); // 日付セルのスタイルを更新するため
             
             const newComment = prompt('コメントを入力してください:', commentInput.value);
             
