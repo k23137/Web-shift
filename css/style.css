@@ -9,7 +9,7 @@ body {
     padding: 25px;
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    max-width: 900px; /* PCでは広めに */
+    max-width: 900px;
     margin: 20px auto;
 }
 .controls { 
@@ -31,7 +31,7 @@ table {
     width: 100%;
     border-collapse: collapse;
     margin-bottom: 20px;
-    table-layout: fixed; /* テーブルレイアウトを固定（幅変動防止） */
+    table-layout: fixed; /* テーブルレイアウトを固定 */
 }
 th, td {
     border: 1px solid #ddd;
@@ -57,10 +57,11 @@ th {
 /* 従業員用テーブルのセル */
 .shift-cell {
     cursor: pointer;
-    font-size: 1.5rem;
+    font-size: 1.8rem; /* ★ PC版の「○」を少し大きくしました (1.5 -> 1.8) */
     font-weight: bold;
     color: #ccc;
     user-select: none;
+    line-height: 1; /* 縦中央揃えのため */
 }
 .shift-cell.selected {
     color: #007bff;
@@ -137,7 +138,7 @@ th {
     border-color: #e6ac00;
 }
 
-/* ★★★ ここからスマホ対応CSS（「縮小PCレイアウト（4列）」版） ★★★ */
+/* ★★★ ここからスマホ対応CSS ★★★ */
 
 @media screen and (max-width: 768px) {
 
@@ -153,13 +154,10 @@ th {
     }
 
     /* --- 従業員ページ (index.php) --- */
-
-    /* ★ 5列目（コメント）を非表示 */
     body:not(.admin-page) .shift-table th:nth-child(5),
     body:not(.admin-page) .shift-table td:nth-child(5) {
         display: none;
     }
-    /* ★ 1列目（日付）のスタイル */
     body:not(.admin-page) .shift-table td:nth-child(1) {
         cursor: pointer;
         font-weight: bold;
@@ -167,24 +165,20 @@ th {
     body:not(.admin-page) .shift-table tr td.comment-filled {
         background-color: #fffbe6;
     }
-    /* ★ 4列の幅を再設定（合計100%） */
     body:not(.admin-page) .shift-table th:nth-child(1),
-    body:not(.admin-page) .shift-table td:nth-child(1) { width: 28%; } /* 日付 */
+    body:not(.admin-page) .shift-table td:nth-child(1) { width: 28%; }
     body:not(.admin-page) .shift-table th:nth-child(2),
-    body:not(.admin-page) .shift-table td:nth-child(2) { width: 18%; } /* 曜日 */
+    body:not(.admin-page) .shift-table td:nth-child(2) { width: 18%; }
     body:not(.admin-page) .shift-table th:nth-child(3),
-    body:not(.admin-page) .shift-table td:nth-child(3) { width: 27%; } /* 昼 */
+    body:not(.admin-page) .shift-table td:nth-child(3) { width: 27%; }
     body:not(.admin-page) .shift-table th:nth-child(4),
-    body:not(.admin-page) .shift-table td:nth-child(4) { width: 27%; } /* 夜 */
+    body:not(.admin-page) .shift-table td:nth-child(4) { width: 27%; }
 
     /* --- 管理者ページ (admin_shift_list.php) --- */
-
-    /* ★ 管理者ページでも5列目を非表示 */
     body.admin-page .shift-table th:nth-child(5),
     body.admin-page .shift-table td:nth-child(5) {
         display: none;
     }
-    /* ★ 管理者ページも4列の幅を再設定 */
     body.admin-page .shift-table th:nth-child(1),
     body.admin-page .shift-table td:nth-child(1) { width: 20%; }
     body.admin-page .shift-table th:nth-child(2),
@@ -194,16 +188,21 @@ th {
     body.admin-page .shift-table th:nth-child(4),
     body.admin-page .shift-table td:nth-child(4) { width: 32.5%; }
 
-    /* ★★★ ここが変更点です ★★★ */
-    /* 全体的に文字とパディングを調整 */
+    /* ★ 全体的に文字とパディングを小さくする */
     .shift-table, .shift-table td, .shift-table th {
-        font-size: 13px; /* 12px から 13px に少し大きく */
+        font-size: 13px; 
     }
     .shift-table td, .shift-table th {
-        padding: 10px 2px; /* 左右のパディングを 4px から 2px に減らす */
+        padding: 10px 2px;
     }
-    /* ★★★ 変更ここまで ★★★ */
 
+    /* ★★★ ここが今回の追加点 ★★★ */
+    /* ただし、「○」のセルだけフォントサイズを大きく上書き */
+    .shift-table .shift-cell {
+        font-size: 1.6rem; /* 13pxを上書き (約25px) */
+        line-height: 1; /* 縦の高さを調整 */
+    }
+    /* ★★★ 追加ここまで ★★★ */
 
     /* ヘッダーのボタンも調整 */
     .header-link {
