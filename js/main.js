@@ -4,9 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const shiftForm = document.getElementById('shift-form');
     const messageArea = document.getElementById('message-area');
 
-    // テーブルにCSS用のクラスを追加
-    tableContainer.innerHTML = '<table class="shift-table"></table>';
-
     startDateInput.valueAsDate = new Date();
     generateShiftTable(startDateInput.value);
 
@@ -19,16 +16,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!startDateString) return;
 
         let tableHtml = `
-            <thead>
-                <tr>
-                    <th>日付</th>
-                    <th>曜日</th>
-                    <th>昼</th>
-                    <th>夜</th>
-                    <th>コメント</th>
-                </tr>
-            </thead>
-            <tbody>
+            <table class="shift-table">
+                <thead>
+                    <tr>
+                        <th>日付</th>
+                        <th>曜日</th>
+                        <th>昼</th>
+                        <th>夜</th>
+                        <th>コメント</th>
+                    </tr>
+                </thead>
+                <tbody>
         `;
         
         const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
@@ -62,14 +60,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 
-                // <td> に data-label を追加
+                // ★ data-label を削除したシンプルなHTMLに戻す
                 tableHtml += `
                     <tr data-date="${dateStr}">
-                        <td data-label="日付">${month}/${day}</td>
-                        <td data-label="曜日">${dayOfWeekString}</td>
-                        <td class="shift-cell" data-shift-type="day" data-label="昼"></td>
-                        <td class="shift-cell" data-shift-type="night" data-label="夜"></td>
-                        <td data-label="コメント">
+                        <td>${month}/${day}</td>
+                        <td>${dayOfWeekString}</td>
+                        <td class="shift-cell" data-shift-type="day"></td>
+                        <td class="shift-cell" data-shift-type="night"></td>
+                        <td>
                             <button type="button" class="comment-btn">記入</button>
                             <input type="hidden" class="comment-input" value="">
                         </td>
@@ -79,9 +77,10 @@ document.addEventListener('DOMContentLoaded', () => {
             
             currentDate.setDate(currentDate.getDate() + 1);
         }
-        tableHtml += `</tbody>`;
+        tableHtml += `</tbody></table>`; // <table>で閉じる
         
-        tableContainer.querySelector('table').innerHTML = tableHtml;
+        // ★ tableContainer を直接書き換える
+        tableContainer.innerHTML = tableHtml;
     }
 
     // テーブル内のクリックイベント（イベント委任）

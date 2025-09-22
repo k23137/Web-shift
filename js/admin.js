@@ -2,9 +2,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const startDateInput = document.getElementById('start-date-admin');
     const tableContainer = document.getElementById('admin-table-container');
 
-    // テーブルにCSS用のクラスを追加
-    tableContainer.innerHTML = '<table class="shift-table"></table>';
-
     const modal = document.getElementById('comment-modal');
     const modalTitle = document.getElementById('comment-modal-title');
     const modalBody = document.getElementById('comment-modal-body');
@@ -40,15 +37,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // (2) 管理者テーブル生成
     function generateAdminTable(startDateString, shiftData) {
         let tableHtml = `
-            <thead>
-                <tr>
-                    <th>日付</th>
-                    <th>曜日</th>
-                    <th>昼</th>
-                    <th>夜</th>
-                </tr>
-            </thead>
-            <tbody>
+            <table class="shift-table">
+                <thead>
+                    <tr>
+                        <th>日付</th>
+                        <th>曜日</th>
+                        <th>昼</th>
+                        <th>夜</th>
+                    </tr>
+                </thead>
+                <tbody>
         `;
         
         const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
@@ -83,22 +81,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 const dailyData = shiftData[dateStr] || { day: [], night: [] };
 
-                // <td> に data-label を追加
+                // ★ data-label を削除したシンプルなHTMLに戻す
                 tableHtml += `
                     <tr data-date="${dateStr}">
-                        <td data-label="日付">${month}/${day}</td>
-                        <td data-label="曜日">${dayOfWeekString}</td>
-                        <td class="admin-cell" data-label="昼">${formatNames(dailyData.day)}</td>
-                        <td class="admin-cell" data-label="夜">${formatNames(dailyData.night)}</td>
+                        <td>${month}/${day}</td>
+                        <td>${dayOfWeekString}</td>
+                        <td class="admin-cell">${formatNames(dailyData.day)}</td>
+                        <td class="admin-cell">${formatNames(dailyData.night)}</td>
                     </tr>
                 `;
             }
             
             currentDate.setDate(currentDate.getDate() + 1);
         }
-        tableHtml += `</tbody>`;
+        tableHtml += `</tbody></table>`; // <table>で閉じる
         
-        tableContainer.querySelector('table').innerHTML = tableHtml;
+        // ★ tableContainer を直接書き換える
+        tableContainer.innerHTML = tableHtml;
     }
 
     // (3) 氏名リストをHTMLにフォーマットする関数

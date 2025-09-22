@@ -86,165 +86,43 @@ th { background-color: #f9f9f9; }
 }
 
 
-/* ★★★ ここからスマホ対応CSS（一番下に追加） ★★★ */
+/* ★★★ ここからスマホ対応CSS（「縮小PCレイアウト」版） ★★★ */
 
 @media screen and (max-width: 768px) {
+
+    /* コンテナの左右の余白を最小限にする */
+    .container {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
     
-    /* ヘッダーのボタン（管理者メニューへ、ログアウト）を調整 */
+    /* テーブルのフォントサイズを小さくする */
+    .shift-table, .shift-table td, .shift-table th {
+        font-size: 11px; /* PC版よりかなり小さくします */
+        word-break: keep-all; /* 「コメント」などヘッダーの改行を防ぐ */
+    }
+
+    /* セルの余白（パディング）を最小限にする */
+    .shift-table td, .shift-table th {
+        padding: 10px 3px; /* 上下10px, 左右3px */
+    }
+    
+    /* コメントボタンも小さくする */
+    .comment-btn {
+        padding: 4px 6px;
+        font-size: 10px;
+    }
+
+    /* ヘッダーのボタンも調整 */
     .header-link {
         font-size: 0.8rem;
         padding: 5px 8px;
         margin: 5px 5px 10px 5px;
-    }
-    
-    h2 {
-        font-size: 1.5rem;
-    }
-
-    /* ------------------------------ */
-    /* レスポンシブ・テーブル（カード化） */
-    /* ------------------------------ */
-
-    .shift-table {
-        border: none; /* 元のテーブル枠線は消す */
-    }
-    
-    /* テーブルのヘッダー（日付, 曜日...）を非表示に */
-    .shift-table thead {
-        display: none;
-    }
-
-    /* 各行(tr)を「カード」のように見せる */
-    .shift-table tr {
-        display: block; /* 縦積みにする */
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        margin-bottom: 15px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        overflow: hidden; /* 角丸を効かせるため */
     }
     
     /* 隙間行は非表示に */
     .holiday-gap-row {
         display: none;
     }
-
-    /* セル(td)の調整 */
-    .shift-table td {
-        display: block; /* 縦積みにする */
-        text-align: right; /* 値を右寄せにする */
-        border: none;
-        border-bottom: 1px solid #eee; /* カード内の区切り線 */
-        position: relative;
-        padding: 12px 15px; /* パディングを調整 */
-    }
-    .shift-table tr td:last-child {
-        border-bottom: none; /* 最後のセルの区切り線は消す */
-    }
-
-    /* tdのdata-label属性を使って、左側に見出し（ヘッダー）を表示 */
-    .shift-table td:before {
-        content: attr(data-label); /* data-label属性の値を取得 */
-        position: absolute;
-        left: 15px;
-        text-align: left;
-        font-weight: bold;
-        color: #333;
-    }
-
-    /* --- UI改善のためのスタイル調整 --- */
-
-    /* 「日付」と「曜日」のセルをカードヘッダーのように見せる */
-    .shift-table td[data-label="日付"],
-    .shift-table td[data-label="曜日"] {
-        background-color: #f9f9f9;
-        font-weight: bold;
-        font-size: 1.1rem;
-    }
-    .shift-table td[data-label="日付"] {
-        padding-top: 15px;
-        padding-bottom: 15px;
-    }
-
-    /* 「昼」と「夜」のセル（クリック領域）をトグルスイッチのように見せる */
-    .shift-table td.shift-cell {
-        padding-left: 15px; /* 左寄せに戻す */
-        display: flex; /* Flexboxを使う */
-        justify-content: space-between; /* ラベルと「○」を両端に配置 */
-        align-items: center;
-    }
-    .shift-table td.shift-cell:before {
-        position: static; /* 絶対配置をやめる */
-        font-size: 1.1rem;
-    }
-    
-    /* 「コメント」セル */
-    .shift-table td[data-label="コメント"] {
-        padding-left: 15px;
-        text-align: left; /* ボタンを左寄せに */
-    }
-    .shift-table td[data-label="コメント"]:before {
-        display: none; /* 「コメント」ラベルは不要（ボタンが明らかなため） */
-    }
-    .comment-btn {
-        width: 100%; /* ボタンをカード幅いっぱいに広げる */
-        text-align: center;
-        background-color: #f0f0f0;
-        padding: 10px;
-    }
-    .comment-btn.filled {
-        background-color: #fffbe6;
-        border-color: #ffe58f;
-    }
-
-    /* --- 管理者画面（一覧）の調整 --- */
-    .shift-table td.admin-cell {
-        text-align: left;
-        padding-left: 15px;
-    }
-    .shift-table td.admin-cell:before {
-        position: static; /* 絶対配置をやめる */
-        display: block; /* ラベルをブロック要素に */
-        font-weight: bold;
-        margin-bottom: 8px;
-    }
-    .admin-cell span {
-        display: inline-block; /* 名前バッジを横並びに */
-        margin-right: 5px;
-        margin-bottom: 5px;
-        font-size: 0.9rem;
-        padding: 4px 8px;
-    }
-}
-/* ★★★ スマホ対応CSSここまで ★★★ */
-/* ★★★ ここからスマホ対応（横スクロール）CSS（一番下に追加） ★★★ */
-
-@media screen and (max-width: 768px) {
-
-    /* テーブルを包むコンテナに横スクロールを許可 */
-    #shift-table-container {
-        overflow-x: auto; /* 横方向のスクロールを許可 */
-        -webkit-overflow-scrolling: touch; /* iOSでの滑らかなスクロール */
-    }
-    
-    /* 画面幅いっぱいに広げるため、コンテナの左右の余白を減らす */
-    .container {
-        padding: 10px;
-    }
-
-    /* テーブルの最小幅を指定して、確実に横スクロールさせる */
-    /* （「昼」「夜」「コメント」列などが縮まないようにする） */
-    table.shift-table,
-    table {
-        min-width: 600px;
-    }
-    
-    /* ヘッダーのボタンも少し小さくする */
-    .header-link {
-        font-size: 0.8rem;
-        padding: 5px 8px;
-        margin: 5px 5px 10px 5px;
-    }
-
 }
 /* ★★★ スマホ対応CSSここまで ★★★ */
