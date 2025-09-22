@@ -31,23 +31,22 @@ table {
     width: 100%;
     border-collapse: collapse;
     margin-bottom: 20px;
-    table-layout: fixed; /* ★テーブルレイアウトを固定（幅変動防止） */
+    table-layout: fixed; /* テーブルレイアウトを固定（幅変動防止） */
 }
 th, td {
     border: 1px solid #ddd;
     padding: 10px;
     text-align: center;
-    /* min-width は削除 */
-    overflow: hidden; /* はみ出したテキストを隠す */
-    text-overflow: ellipsis; /* はみ出したら ... で表示 */
-    white-space: nowrap; /* 改行させない */
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    white-space: nowrap; 
 }
 th { 
     background-color: #e9ecef; 
     color: #333;
 }
 
-/* ★ PC版のカラム幅を設定 */
+/* PC版のカラム幅を設定 */
 .shift-table th:nth-child(1), .shift-table td:nth-child(1) { width: 20%; } /* 日付 */
 .shift-table th:nth-child(2), .shift-table td:nth-child(2) { width: 15%; } /* 曜日 */
 .shift-table th:nth-child(3), .shift-table td:nth-child(3) { width: 25%; } /* 昼 */
@@ -68,18 +67,17 @@ th {
     background-color: #e6f7ff;
 }
 
-/* コメントボタン */
-.comment-btn {
+/* 従業員ページの日付セルをタップ可能に */
+.submission-page .shift-table td:nth-child(1) {
     cursor: pointer;
-    padding: 5px 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    background-color: #f0f0f0;
+    font-weight: bold;
 }
-.comment-btn.filled {
-    background-color: #fffbe6;
-    border-color: #ffe58f;
+.submission-page .shift-table tr td.comment-filled {
+    background-color: #fffbe6; /* 薄い黄色 */
 }
+
+/* コメントボタン（非表示だがJSが使う） */
+.comment-btn { display: none; }
 
 /* 管理者用テーブルのセル */
 .admin-cell {
@@ -161,16 +159,14 @@ th {
     body:not(.admin-page) .shift-table td:nth-child(5) {
         display: none;
     }
-
-    /* ★ 1列目（日付）をタップ可能にし、コメント入力済みの色も設定 */
+    /* ★ 1列目（日付）のスタイル */
     body:not(.admin-page) .shift-table td:nth-child(1) {
         cursor: pointer;
         font-weight: bold;
     }
     body:not(.admin-page) .shift-table tr td.comment-filled {
-        background-color: #fffbe6; /* 薄い黄色 */
+        background-color: #fffbe6;
     }
-
     /* ★ 4列の幅を再設定（合計100%） */
     body:not(.admin-page) .shift-table th:nth-child(1),
     body:not(.admin-page) .shift-table td:nth-child(1) { width: 28%; } /* 日付 */
@@ -183,12 +179,11 @@ th {
 
     /* --- 管理者ページ (admin_shift_list.php) --- */
 
-    /* ★ 管理者ページでも5列目を非表示（スクリーンショット 14.33.29.png に合わせる） */
+    /* ★ 管理者ページでも5列目を非表示 */
     body.admin-page .shift-table th:nth-child(5),
     body.admin-page .shift-table td:nth-child(5) {
         display: none;
     }
-
     /* ★ 管理者ページも4列の幅を再設定 */
     body.admin-page .shift-table th:nth-child(1),
     body.admin-page .shift-table td:nth-child(1) { width: 20%; }
@@ -199,13 +194,16 @@ th {
     body.admin-page .shift-table th:nth-child(4),
     body.admin-page .shift-table td:nth-child(4) { width: 32.5%; }
 
-    /* ★ 全体的に文字とパディングを小さくする */
+    /* ★★★ ここが変更点です ★★★ */
+    /* 全体的に文字とパディングを調整 */
     .shift-table, .shift-table td, .shift-table th {
-        font-size: 12px; 
+        font-size: 13px; /* 12px から 13px に少し大きく */
     }
     .shift-table td, .shift-table th {
-        padding: 10px 4px; 
+        padding: 10px 2px; /* 左右のパディングを 4px から 2px に減らす */
     }
+    /* ★★★ 変更ここまで ★★★ */
+
 
     /* ヘッダーのボタンも調整 */
     .header-link {
