@@ -1,5 +1,5 @@
 body {
-    font-family: Arial, sans-serif; /* あなたの参考CSSから拝借 */
+    font-family: Arial, sans-serif;
     margin: 20px;
     background-color: #f0f2f5;
     color: #333;
@@ -31,16 +31,29 @@ table {
     width: 100%;
     border-collapse: collapse;
     margin-bottom: 20px;
+    table-layout: fixed; /* ★テーブルレイアウトを固定（幅変動防止） */
 }
 th, td {
     border: 1px solid #ddd;
     padding: 10px;
     text-align: center;
+    /* min-width は削除 */
+    overflow: hidden; /* はみ出したテキストを隠す */
+    text-overflow: ellipsis; /* はみ出したら ... で表示 */
+    white-space: nowrap; /* 改行させない */
 }
 th { 
     background-color: #e9ecef; 
     color: #333;
 }
+
+/* ★ PC版のカラム幅を設定 */
+.shift-table th:nth-child(1), .shift-table td:nth-child(1) { width: 20%; } /* 日付 */
+.shift-table th:nth-child(2), .shift-table td:nth-child(2) { width: 15%; } /* 曜日 */
+.shift-table th:nth-child(3), .shift-table td:nth-child(3) { width: 25%; } /* 昼 */
+.shift-table th:nth-child(4), .shift-table td:nth-child(4) { width: 25%; } /* 夜 */
+.shift-table th:nth-child(5), .shift-table td:nth-child(5) { width: 15%; } /* コメント */
+
 
 /* 従業員用テーブルのセル */
 .shift-cell {
@@ -79,6 +92,9 @@ th {
     margin-bottom: 4px;
     padding: 3px;
     border: 1px solid transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .admin-cell span.has-comment {
     border-color: #ffb300;
@@ -123,120 +139,79 @@ th {
     border-color: #e6ac00;
 }
 
-/* ★★★ ここからスマホ対応（「日付＝コメント」版） ★★★ */
+/* ★★★ ここからスマホ対応CSS（「縮小PCレイアウト（4列）」版） ★★★ */
 
 @media screen and (max-width: 768px) {
-    
+
     body { margin: 10px; }
-    .container { padding: 15px; }
-    h2 { font-size: 1.5rem; }
-
-    /* ------------------------------ */
-    /* レスポンシブ・テーブル（従業員側） */
-    /* ------------------------------ */
+    .container {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
     
-    /* 従業員ページのテーブルのみ */
-    body:not(.admin-page) .shift-table {
-        border: none;
-    }
-    body:not(.admin-page) .shift-table thead {
-        display: none; /* ヘッダーを非表示 */
-    }
-    body:not(.admin-page) .shift-table tr {
-        display: table-row; /* テーブル行として維持 */
-    }
-    body:not(.admin-page) .holiday-gap-row {
-        display: table-row; /* 隙間行も維持 */
+    /* 隙間行は非表示に */
+    .holiday-gap-row {
+        display: none;
     }
 
-    /* ★「コメント」列（5列目）を非表示にする */
+    /* --- 従業員ページ (index.php) --- */
+
+    /* ★ 5列目（コメント）を非表示 */
     body:not(.admin-page) .shift-table th:nth-child(5),
     body:not(.admin-page) .shift-table td:nth-child(5) {
         display: none;
     }
 
-    /* ★「日付」セル（1列目）をタップ可能にする */
+    /* ★ 1列目（日付）をタップ可能にし、コメント入力済みの色も設定 */
     body:not(.admin-page) .shift-table td:nth-child(1) {
         cursor: pointer;
         font-weight: bold;
-        background-color: #f9f9f9; /* ヘッダーのように見せる */
     }
-    
-    /* ★コメントが入力されたら日付セルの色を変える */
     body:not(.admin-page) .shift-table tr td.comment-filled {
         background-color: #fffbe6; /* 薄い黄色 */
     }
 
-    /* セルのフォントとパディングを調整 */
-    .shift-table, .shift-table td, .shift-table th {
-        font-size: 14px; 
-    }
-    .shift-table td, .shift-table th {
-        padding: 12px 5px; /* 上下は広く、左右は狭く */
-        white-space: nowrap; /* 「日付」なども改行させない */
+    /* ★ 4列の幅を再設定（合計100%） */
+    body:not(.admin-page) .shift-table th:nth-child(1),
+    body:not(.admin-page) .shift-table td:nth-child(1) { width: 28%; } /* 日付 */
+    body:not(.admin-page) .shift-table th:nth-child(2),
+    body:not(.admin-page) .shift-table td:nth-child(2) { width: 18%; } /* 曜日 */
+    body:not(.admin-page) .shift-table th:nth-child(3),
+    body:not(.admin-page) .shift-table td:nth-child(3) { width: 27%; } /* 昼 */
+    body:not(.admin-page) .shift-table th:nth-child(4),
+    body:not(.admin-page) .shift-table td:nth-child(4) { width: 27%; } /* 夜 */
+
+    /* --- 管理者ページ (admin_shift_list.php) --- */
+
+    /* ★ 管理者ページでも5列目を非表示（スクリーンショット 14.33.29.png に合わせる） */
+    body.admin-page .shift-table th:nth-child(5),
+    body.admin-page .shift-table td:nth-child(5) {
+        display: none;
     }
 
-    /* ------------------------------ */
-    /* レスポンシブ・テーブル（管理者側） */
-    /* ------------------------------ */
-    
-    /* 管理者ページ (admin-shift-list.php) はカード型を維持 */
-    body.admin-page .shift-table {
-        border: none;
+    /* ★ 管理者ページも4列の幅を再設定 */
+    body.admin-page .shift-table th:nth-child(1),
+    body.admin-page .shift-table td:nth-child(1) { width: 20%; }
+    body.admin-page .shift-table th:nth-child(2),
+    body.admin-page .shift-table td:nth-child(2) { width: 15%; }
+    body.admin-page .shift-table th:nth-child(3),
+    body.admin-page .shift-table td:nth-child(3) { width: 32.5%; }
+    body.admin-page .shift-table th:nth-child(4),
+    body.admin-page .shift-table td:nth-child(4) { width: 32.5%; }
+
+    /* ★ 全体的に文字とパディングを小さくする */
+    .shift-table, .shift-table td, .shift-table th {
+        font-size: 12px; 
     }
-    body.admin-page .shift-table thead {
-        display: none;
+    .shift-table td, .shift-table th {
+        padding: 10px 4px; 
     }
-    body.admin-page .shift-table tr {
-        display: block;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        margin-bottom: 15px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        overflow: hidden;
-    }
-    body.admin-page .holiday-gap-row {
-        display: none;
-    }
-    body.admin-page .shift-table td {
-        display: block;
-        text-align: right;
-        border: none;
-        border-bottom: 1px solid #eee;
-        position: relative;
-        padding: 12px 15px;
-    }
-    body.admin-page .shift-table tr td:last-child { border-bottom: none; }
-    body.admin-page .shift-table td:before {
-        content: attr(data-label);
-        position: absolute;
-        left: 15px;
-        text-align: left;
-        font-weight: bold;
-        color: #333;
-    }
-    body.admin-page .shift-table td[data-label="日付"],
-    body.admin-page .shift-table td[data-label="曜日"] {
-        background-color: #f9f9f9;
-        font-weight: bold;
-        font-size: 1.1rem;
-    }
-    body.admin-page .shift-table td.admin-cell {
-        text-align: left;
-        padding-left: 15px;
-    }
-    body.admin-page .shift-table td.admin-cell:before {
-        position: static;
-        display: block;
-        font-weight: bold;
-        margin-bottom: 8px;
-    }
-    body.admin-page .admin-cell span {
-        display: inline-block;
-        margin-right: 5px;
-        margin-bottom: 5px;
-        font-size: 0.9rem;
-        padding: 4px 8px;
+
+    /* ヘッダーのボタンも調整 */
+    .header-link {
+        font-size: 0.8rem;
+        padding: 5px 8px;
+        margin: 5px 5px 10px 5px;
     }
 }
 /* ★★★ スマホ対応CSSここまで ★★★ */

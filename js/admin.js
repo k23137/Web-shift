@@ -5,9 +5,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const startDateInput = document.getElementById('start-date-admin');
     const tableContainer = document.getElementById('admin-table-container');
 
-    // テーブルにCSS用のクラスを追加
-    tableContainer.innerHTML = '<table class="shift-table"></table>';
-
     const modal = document.getElementById('comment-modal');
     const modalTitle = document.getElementById('comment-modal-title');
     const modalBody = document.getElementById('comment-modal-body');
@@ -41,16 +38,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // (2) 管理者テーブル生成
     function generateAdminTable(startDateString, shiftData) {
+        // ★ data-label が不要になったため、テーブル生成ロジックをシンプルに戻す
         let tableHtml = `
-            <thead>
-                <tr>
-                    <th>日付</th>
-                    <th>曜日</th>
-                    <th>昼</th>
-                    <th>夜</th>
-                </tr>
-            </thead>
-            <tbody>
+            <table class="shift-table">
+                <thead>
+                    <tr>
+                        <th>日付</th>
+                        <th>曜日</th>
+                        <th>昼</th>
+                        <th>夜</th>
+                        <th>コメント</th>
+                    </tr>
+                </thead>
+                <tbody>
         `;
         const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
         let currentDate = new Date(startDateString);
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (dayOfWeek === 4) {
                 if (firstThursdayFound) {
-                    tableHtml += `<tr class="holiday-gap-row"><td colspan="4"></td></tr>`;
+                    tableHtml += `<tr class="holiday-gap-row"><td colspan="5"></td></tr>`;
                 }
                 firstThursdayFound = true;
             }
@@ -82,32 +82,37 @@ document.addEventListener('DOMContentLoaded', () => {
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 const dailyData = shiftData[dateStr] || { day: [], night: [] };
-                // <td> に data-label を追加
+                
+                // ★ data-label を削除したシンプルなHTML
                 tableHtml += `
                     <tr data-date="${dateStr}">
-                        <td data-label="日付">${month}/${day}</td>
-                        <td data-label="曜日">${dayOfWeekString}</td>
-                        <td class="admin-cell" data-label="昼">${formatNames(dailyData.day)}</td>
-                        <td class="admin-cell" data-label="夜">${formatNames(dailyData.night)}</td>
+                        <td>${month}/${day}</td>
+                        <td>${dayOfWeekString}</td>
+                        <td class="admin-cell">${formatNames(dailyData.day)}</td>
+                        <td class="admin-cell">${formatNames(dailyData.night)}</td>
+                        <td class="admin-cell">${formatNames(dailyData.comment_only || [], true)}</td>
                     </tr>
                 `;
             }
             currentDate.setDate(currentDate.getDate() + 1);
         }
-        tableHtml += `</tbody>`;
-        tableContainer.querySelector('table').innerHTML = tableHtml;
+        tableHtml += `</tbody></table>`;
+        tableContainer.innerHTML = tableHtml;
     }
 
     // (3) 氏名リストをHTMLにフォーマットする関数
-    function formatNames(entries) {
+    // ★ コメントのみ(isCommentOnly)の場合の処理を追加
+    function formatNames(entries, isCommentOnly = false) {
         if (!entries || entries.length === 0) return '';
         return entries.map(entry => {
             const hasComment = entry.comment && entry.comment.trim() !== '';
             const className = hasComment ? 'has-comment' : '';
+            const displayName = isCommentOnly ? `${entry.name} (コメントのみ)` : entry.name;
+            
             return `<span class="${className}" 
                           data-name="${escapeHTML(entry.name)}" 
                           data-comment="${escapeHTML(entry.comment || '')}">
-                      ${escapeHTML(entry.name)}
+                      ${escapeHTML(displayName)}
                     </span>`;
         }).join('');
     }
