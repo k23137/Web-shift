@@ -1,4 +1,7 @@
 <?php
+
+include 'maintenance_check.php';
+
 // (1) セッションを開始
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

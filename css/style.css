@@ -31,7 +31,7 @@ table {
     width: 100%;
     border-collapse: collapse;
     margin-bottom: 20px;
-    table-layout: fixed; /* テーブルレイアウトを固定 */
+    table-layout: fixed; /* テーブルレイアウトを固定（幅変動防止） */
 }
 th, td {
     border: 1px solid #ddd;
@@ -57,11 +57,11 @@ th {
 /* 従業員用テーブルのセル */
 .shift-cell {
     cursor: pointer;
-    font-size: 1.8rem; /* ★ PC版の「○」を少し大きくしました (1.5 -> 1.8) */
+    font-size: 1.8rem; 
     font-weight: bold;
     color: #ccc;
     user-select: none;
-    line-height: 1; /* 縦中央揃えのため */
+    line-height: 1; 
 }
 .shift-cell.selected {
     color: #007bff;
@@ -148,11 +148,6 @@ th {
         padding-right: 5px;
     }
     
-    /* 隙間行は非表示に */
-    .holiday-gap-row {
-        display: none;
-    }
-
     /* --- 従業員ページ (index.php) --- */
     body:not(.admin-page) .shift-table th:nth-child(5),
     body:not(.admin-page) .shift-table td:nth-child(5) {
@@ -188,7 +183,7 @@ th {
     body.admin-page .shift-table th:nth-child(4),
     body.admin-page .shift-table td:nth-child(4) { width: 32.5%; }
 
-    /* ★ 全体的に文字とパディングを小さくする */
+    /* 全体的に文字とパディングを小さくする */
     .shift-table, .shift-table td, .shift-table th {
         font-size: 13px; 
     }
@@ -196,13 +191,11 @@ th {
         padding: 10px 2px;
     }
 
-    /* ★★★ ここが今回の追加点 ★★★ */
-    /* ただし、「○」のセルだけフォントサイズを大きく上書き */
+    /* 「○」のセルだけフォントサイズを大きく上書き */
     .shift-table .shift-cell {
-        font-size: 1.6rem; /* 13pxを上書き (約25px) */
-        line-height: 1; /* 縦の高さを調整 */
+        font-size: 1.6rem;
+        line-height: 1;
     }
-    /* ★★★ 追加ここまで ★★★ */
 
     /* ヘッダーのボタンも調整 */
     .header-link {
@@ -211,4 +204,3 @@ th {
         margin: 5px 5px 10px 5px;
     }
 }
-/* ★★★ スマホ対応CSSここまで ★★★ */

@@ -1,4 +1,7 @@
 <?php
+
+include 'maintenance_check.php';
+
 // (1) セッションと認証ガード (管理者専用)
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
