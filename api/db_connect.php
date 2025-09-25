@@ -9,9 +9,7 @@ if (empty($database_url)) {
     exit;
 }
 
-// ★★★ ここからが修正点（`gethostbyname` を削除） ★★★
-
-// DATABASE_URL (postgresql://user:pass@host:port/db?sslmode=require) をPHPのPDOが理解できる形式に変換
+// DATABASE_URL (postgresql://...) をPHPのPDOが理解できる形式に変換
 try {
     // 1. URLをパース（分解）する
     $db_parts = parse_url($database_url);
@@ -27,12 +25,11 @@ try {
     $db_user = $db_parts['user'];
     $db_pass = $db_parts['pass'];
 
-    // 3. SSL設定もURLから取得する
+    // 3. SSL設定もURLから取得する (例: ?sslmode=require)
     parse_str($db_parts['query'] ?? '', $query_parts);
     $sslmode = $query_parts['sslmode'] ?? 'disable';
 
     // 4. PHPのPDOが要求する 'pgsql:' 形式のDSNを組み立てる
-    // （host= にホスト名をそのまま使う。DockerfileがIPv4を優先してくれます）
     $dsn = "pgsql:host=$db_host;port=$db_port;dbname=$db_name;sslmode=$sslmode";
 
 } catch (Exception $e) {
@@ -41,9 +38,7 @@ try {
     exit;
 }
 
-// ★★★ 修正ここまで ★★★
-
-
+// データベースに接続
 try {
     // 組み立てた DSN と、ユーザー名・パスワードを個別に渡す
     $pdo = new PDO(
