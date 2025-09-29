@@ -1,7 +1,4 @@
 <?php
-
-include 'maintenance_check.php';
-
 // (1) セッションと認証ガード (管理者専用)
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -15,7 +12,7 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['
 include 'api/db_connect.php';
 try {
     // 既存のユーザーリストを取得
-    $stmt_users = $pdo->query("SELECT user_id, username, full_name, is_admin FROM users ORDER BY user_id");
+    $stmt_users = $pdo->query("SELECT user_id, username, full_name, is_admin FROM public.users ORDER BY user_id");
     $users = $stmt_users->fetchAll();
 } catch (Exception $e) {
     die("データベースの読み込みに失敗しました: " . $e->getMessage());
@@ -47,7 +44,7 @@ try {
         }
     </style>
 </head>
-<body>
+<body class="admin-page">
     <div class="container">
         <a href="logout.php" class="header-link">ログアウト</a>
         <a href="admin_menu.php" class="header-link">管理者メニューに戻る</a>
@@ -67,6 +64,7 @@ try {
         <div class="settings-card">
             <h4>新規ユーザー登録</h4>
             <form action="api/create_user.php" method="POST">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                 <div style="margin-bottom: 10px;">
                     <label for="username" style="display:inline-block; width:100px;">ユーザーID:</label>
                     <input type="text" id="username" name="username" required>
@@ -97,13 +95,18 @@ try {
                                 <span style="color: #dc3545; font-weight: bold;">[管理者]</span>
                             <?php endif; ?>
                         </div>
-                        <?php if ($user['user_id'] != $_SESSION['user_id']): ?>
+                        
+                        <?php 
+                        // 自分自身 と user_id = 2 ではない場合のみ、削除ボタンを表示
+                        if ($user['user_id'] != $_SESSION['user_id'] && $user['user_id'] != 2): 
+                        ?>
                             <form action="api/delete_user.php" method="POST" onsubmit="return confirm('本当にこのユーザーを削除しますか？関連するシフトデータも消えます。');">
+                                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                 <input type="hidden" name="user_id" value="<?php echo $user['user_id']; ?>">
                                 <button type="submit" class="delete-btn">削除</button>
                             </form>
                         <?php endif; ?>
-                    </li>
+                        </li>
                 <?php endforeach; ?>
             </ul>
         </div>
