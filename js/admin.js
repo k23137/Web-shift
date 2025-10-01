@@ -1,10 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // ★ 管理者ページであることを示すクラスを body に追加
     document.body.classList.add('admin-page');
-
     const startDateInput = document.getElementById('start-date-admin');
     const tableContainer = document.getElementById('admin-table-container');
-
     const modal = document.getElementById('comment-modal');
     const modalTitle = document.getElementById('comment-modal-title');
     const modalBody = document.getElementById('comment-modal-body');
@@ -36,9 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
     }
 
-    // (2) 管理者テーブル生成
+    // (2) 管理者テーブル生成（変更なし）
     function generateAdminTable(startDateString, shiftData) {
-        // ★ data-label が不要になったため、テーブル生成ロジックをシンプルに戻す
         let tableHtml = `
             <table class="shift-table">
                 <thead>
@@ -47,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <th>曜日</th>
                         <th>昼</th>
                         <th>夜</th>
+                        <th>コメント</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -81,15 +78,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 const dailyData = shiftData[dateStr] || { day: [], night: [] };
-                
-                // ★ data-label を削除したシンプルなHTML
                 tableHtml += `
                     <tr data-date="${dateStr}">
                         <td>${month}/${day}</td>
                         <td>${dayOfWeekString}</td>
                         <td class="admin-cell">${formatNames(dailyData.day)}</td>
                         <td class="admin-cell">${formatNames(dailyData.night)}</td>
-                        <td class="admin-cell">${formatNames(dailyData.comment_only || [], true)}</td>
+                        <td></td>
                     </tr>
                 `;
             }
@@ -99,36 +94,43 @@ document.addEventListener('DOMContentLoaded', () => {
         tableContainer.innerHTML = tableHtml;
     }
 
-    // (3) 氏名リストをHTMLにフォーマットする関数
-    // ★ コメントのみ(isCommentOnly)の場合の処理を追加
-    function formatNames(entries, isCommentOnly = false) {
+    // ★★★ (3) 氏名リストをHTMLにフォーマットする関数（ここを修正） ★★★
+    function formatNames(entries) {
         if (!entries || entries.length === 0) return '';
         return entries.map(entry => {
             const hasComment = entry.comment && entry.comment.trim() !== '';
-            const className = hasComment ? 'has-comment' : '';
-            const displayName = isCommentOnly ? `${entry.name} (コメントのみ)` : entry.name;
             
-            return `<span class="${className}" 
-                          data-name="${escapeHTML(entry.name)}" 
-                          data-comment="${escapeHTML(entry.comment || '')}">
-                      ${escapeHTML(displayName)}
+            // 複数のクラスを配列で管理
+            let classList = [];
+            if (hasComment) {
+                classList.push('has-comment');
+            }
+            
+            // 役割に応じてクラスを追加
+            if (entry.role === 'hall') {
+                classList.push('role-hall');
+            } else if (entry.role === 'washer') {
+                classList.push('role-washer');
+            }
+
+            // classList配列をスペース区切りの文字列に変換
+            const classString = classList.join(' ');
+
+            return `<span class="${classString}" 
+                        data-name="${escapeHTML(entry.name)}" 
+                        data-comment="${escapeHTML(entry.comment || '')}">
+                    ${escapeHTML(entry.name)}
                     </span>`;
         }).join('');
     }
 
     function escapeHTML(str) {
         return str.replace(/[&<>"']/g, function(match) {
-            return {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;'
-            }[match];
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[match];
         });
     }
 
-    // (4) コメントクリックでモーダル表示
+    // (4) コメントクリックでモーダル表示（変更なし）
     tableContainer.addEventListener('click', (e) => {
         const target = e.target.closest('span.has-comment');
         if (target) {

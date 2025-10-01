@@ -11,8 +11,8 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['
 // (2) データベースから既存データを読み込む
 include 'api/db_connect.php';
 try {
-    // 既存のユーザーリストを取得
-    $stmt_users = $pdo->query("SELECT user_id, username, full_name, is_admin FROM public.users ORDER BY user_id");
+    // ★ job_role も取得する
+    $stmt_users = $pdo->query("SELECT user_id, username, full_name, is_admin, job_role FROM public.users ORDER BY user_id");
     $users = $stmt_users->fetchAll();
 } catch (Exception $e) {
     die("データベースの読み込みに失敗しました: " . $e->getMessage());
@@ -65,6 +65,7 @@ try {
             <h4>新規ユーザー登録</h4>
             <form action="api/create_user.php" method="POST">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+
                 <div style="margin-bottom: 10px;">
                     <label for="username" style="display:inline-block; width:100px;">ユーザーID:</label>
                     <input type="text" id="username" name="username" required>
@@ -76,6 +77,14 @@ try {
                 <div style="margin-bottom: 10px;">
                     <label for="full_name" style="display:inline-block; width:100px;">氏名:</label>
                     <input type="text" id="full_name" name="full_name">
+                </div>
+                
+                <div style="margin-bottom: 10px;">
+                    <label for="job_role" style="display:inline-block; width:100px;">役割:</label>
+                    <select id="job_role" name="job_role" required>
+                        <option value="hall">ホール</option>
+                        <option value="washer">洗い場</option>
+                    </select>
                 </div>
                 <div style="margin-bottom: 15px; padding-left: 105px;">
                     <input type="checkbox" id="is_admin" name="is_admin" value="1">
@@ -91,6 +100,12 @@ try {
                         <div>
                             <strong><?php echo htmlspecialchars($user['full_name'] ?: $user['username']); ?></strong>
                             (ID: <?php echo htmlspecialchars($user['username']); ?>)
+                            
+                            <?php if ($user['job_role'] == 'hall'): ?>
+                                <span style="color: #007bff; font-weight: bold;">[ホール]</span>
+                            <?php elseif ($user['job_role'] == 'washer'): ?>
+                                <span style="color: #28a745; font-weight: bold;">[洗い場]</span>
+                            <?php endif; ?>
                             <?php if ($user['is_admin']): ?>
                                 <span style="color: #dc3545; font-weight: bold;">[管理者]</span>
                             <?php endif; ?>
@@ -106,10 +121,10 @@ try {
                                 <button type="submit" class="delete-btn">削除</button>
                             </form>
                         <?php endif; ?>
-                        </li>
+                    </li>
                 <?php endforeach; ?>
             </ul>
         </div>
-
-    </div> </body>
+    </div>
+</body>
 </html>
