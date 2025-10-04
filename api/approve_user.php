@@ -1,6 +1,13 @@
 <?php
 include 'db_connect.php'; // DB接続
-if (!isset($_SESSION['is_admin']) || !$_SESSION['is_admin'] != 1) { exit('権限がありません'); }
+
+// ★★★ ここの「if」文を修正 ★★★
+// (!$_SESSION['is_admin'] != 1) という間違いを修正
+if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
+    header("Location: ../admin_approvals.php?msg_error=" . urlencode("管理者権限がありません。"));
+    exit;
+}
+// ★★★ 修正ここまで ★★★
 
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['user_id'])) {
     try {
