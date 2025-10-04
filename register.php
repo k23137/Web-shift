@@ -52,7 +52,7 @@ $csrf_token = $_SESSION['csrf_token'];
                         <option value="washer">洗い場</option>
                     </select>
                 </div>
-                <button type="submit" class="submit-btn">登録を申請する</button>
+                <button type="submit" class="submit-btn">登録（申請）する</button>
             </form>
             <p style="margin-top: 20px; text-align: center;"><a href="login.php">ログイン画面に戻る</a></p>
         <?php endif; ?>
