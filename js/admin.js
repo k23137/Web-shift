@@ -100,26 +100,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return entries.map(entry => {
             const hasComment = entry.comment && entry.comment.trim() !== '';
             
-            // 複数のクラスを配列で管理
-            let classList = [];
-            if (hasComment) {
-                classList.push('has-comment');
-            }
-            
-            // 役割に応じてクラスを追加
-            if (entry.role === 'hall') {
-                classList.push('role-hall');
-            } else if (entry.role === 'washer') {
-                classList.push('role-washer');
-            }
+            // 役割クラスの追加ロジックを削除し、.has-comment のみ判定
+            const className = hasComment ? 'has-comment' : '';
 
-            // classList配列をスペース区切りの文字列に変換
-            const classString = classList.join(' ');
-
-            return `<span class="${classString}" 
+            return `<span class="${className}" 
                         data-name="${escapeHTML(entry.name)}" 
                         data-comment="${escapeHTML(entry.comment || '')}">
-                    ${escapeHTML(entry.name)}
+                        ${escapeHTML(entry.name)}
                     </span>`;
         }).join('');
     }
