@@ -16,7 +16,10 @@ if (!$start_date) {
     exit;
 }
 
-$end_date = date('Y-m-d', strtotime($start_date . ' +13 days'));
+// ★変更点: 12/18開始の場合は21日分(＋20日)、それ以外は14日分(＋13日)にする
+$add_days = ($start_date === '2025-12-18') ? 20 : 13;
+$end_date = date('Y-m-d', strtotime($start_date . " +$add_days days"));
+
 $user_id = $_SESSION['user_id']; // ★セッションから自分のIDを取得
 
 try {

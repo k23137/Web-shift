@@ -46,7 +46,10 @@ document.addEventListener('DOMContentLoaded', () => {
         let currentDate = new Date(startDateString);
         let firstThursdayFound = false;
 
-        for (let i = 0; i < 14; i++) {
+        // ★変更点: 12/18開始の場合は21回、それ以外は14回ループ
+        const daysToShow = (startDateString === '2025-12-18') ? 21 : 14;
+
+        for (let i = 0; i < daysToShow; i++) {
             const dayOfWeek = currentDate.getDay();
             const year = currentDate.getFullYear();
             const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');

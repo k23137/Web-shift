@@ -1,213 +1,159 @@
-// js/main.js
+document.addEventListener('DOMContentLoaded', () => {
+    const startDateInput = document.getElementById('start-date');
+    const tableContainer = document.getElementById('shift-table-container');
+    const shiftForm = document.getElementById('shift-form');
+    const messageArea = document.getElementById('message-area');
 
-// Supabaseクライアントの初期化
-// ※ご自身のURLとAnon Keyに書き換えてください
-const supabaseUrl = 'YOUR_SUPABASE_URL';
-const supabaseKey = 'YOUR_SUPABASE_ANON_KEY';
-const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+    tableContainer.innerHTML = ''; 
 
-// currentUserを保持する変数
-let currentUser = null;
+    startDateInput.valueAsDate = new Date();
+    generateShiftTable(startDateInput.value);
 
-document.addEventListener('DOMContentLoaded', async () => {
-    // ユーザー情報の取得（ローカルストレージや認証から取得する想定）
-    const storedUser = localStorage.getItem('shift_app_user');
-    if (!storedUser) {
-        window.location.href = 'index.html'; // ログイン画面へ
-        return;
+    startDateInput.addEventListener('change', () => {
+        generateShiftTable(startDateInput.value);
+    });
+
+    // テーブル生成関数
+    function generateShiftTable(startDateString) {
+        if (!startDateString) return;
+
+        let tableHtml = `
+            <table class="shift-table">
+                <thead>
+                    <tr>
+                        <th>日付</th>
+                        <th>曜日</th>
+                        <th>昼</th>
+                        <th>夜</th>
+                        <th>コメント</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        
+        const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+        let currentDate = new Date(startDateString);
+        let firstThursdayFound = false;
+
+        // ★変更点: 12/18開始の場合は21回、それ以外は14回ループ
+        const daysToShow = (startDateString === '2025-12-18') ? 21 : 14;
+
+        for (let i = 0; i < daysToShow; i++) {
+            
+            const dayOfWeek = currentDate.getDay();
+            const year = currentDate.getFullYear();
+            const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
+            const day = currentDate.getDate().toString().padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`; 
+
+            if (dayOfWeek === 4) {
+                if (firstThursdayFound) {
+                    tableHtml += `<tr class="holiday-gap-row"><td colspan="5"></td></tr>`;
+                }
+                firstThursdayFound = true;
+            }
+
+            let showRow = true;
+            if (SPECIAL_DAYS_MAP.hasOwnProperty(dateStr)) {
+                showRow = SPECIAL_DAYS_MAP[dateStr];
+            } else {
+                if (dayOfWeek === 2 || dayOfWeek === 3) {
+                    showRow = false;
+                }
+            }
+
+            if (showRow) {
+                const dayOfWeekString = weekdays[dayOfWeek];
+                
+                tableHtml += `
+                    <tr data-date="${dateStr}">
+                        <td>${month}/${day}</td>
+                        <td>${dayOfWeekString}</td>
+                        <td class="shift-cell" data-shift-type="day"></td>
+                        <td class="shift-cell" data-shift-type="night"></td>
+                        <td>
+                            <button type="button" class="comment-btn">記入</button>
+                            <input type="hidden" class="comment-input" value="">
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+        tableHtml += `</tbody></table>`;
+        
+        tableContainer.innerHTML = tableHtml;
     }
-    currentUser = JSON.parse(storedUser);
-    document.getElementById('user-name-display').textContent = `${currentUser.name} さんのシフト提出`;
 
-    // 期間選択肢の生成
-    await generatePeriodOptions();
+    // テーブル内のクリックイベント（イベント委任）
+    tableContainer.addEventListener('click', (e) => {
+        // （1）セルのクリック
+        if (e.target.classList.contains('shift-cell')) {
+            e.target.classList.toggle('selected');
+            e.target.textContent = e.target.classList.contains('selected') ? '○' : '';
+        }
+        
+        // （2）「コメント」ボタン、または「日付」セルのクリック
+        const commentBtn = e.target.closest('.comment-btn');
+        const dateCell = e.target.closest('td:nth-child(1)'); 
 
-    // 期間変更時のイベントリスナー
-    document.getElementById('shift-period').addEventListener('change', loadShiftTable);
+        if (commentBtn || dateCell) {
+            const row = e.target.closest('tr'); 
+            const commentInput = row.querySelector('.comment-input');
+            const btn = row.querySelector('.comment-btn');
+            const dateCellToUpdate = row.querySelector('td:nth-child(1)'); 
+            
+            const newComment = prompt('コメントを入力してください:', commentInput.value);
+            
+            if (newComment !== null) { 
+                commentInput.value = newComment; 
+                if (newComment.trim() !== '') {
+                    btn.textContent = '修正'; 
+                    btn.classList.add('filled');
+                    dateCellToUpdate.classList.add('comment-filled');
+                } else {
+                    btn.textContent = '記入'; 
+                    btn.classList.remove('filled');
+                    dateCellToUpdate.classList.remove('comment-filled');
+                }
+            }
+        }
+    });
 
-    // 提出ボタン
-    document.getElementById('submit-shift').addEventListener('click', submitShift);
+    // フォーム送信時の処理
+    shiftForm.addEventListener('submit', (e) => {
+        e.preventDefault(); 
+        const rows = tableContainer.querySelectorAll('tbody tr');
+        const submissions = [];
+        rows.forEach(row => {
+            if (row.dataset.date) {
+                submissions.push({
+                    date: row.dataset.date,
+                    day_shift: row.querySelector('[data-shift-type="day"]').classList.contains('selected'),
+                    night_shift: row.querySelector('[data-shift-type="night"]').classList.contains('selected'),
+                    comment: row.querySelector('.comment-input').value
+                });
+            }
+        });
+        fetch('api/submit_shift.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(submissions)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                messageArea.textContent = 'シフトを提出しました！';
+                messageArea.style.color = 'green';
+            } else {
+                messageArea.textContent = 'エラー: ' + data.error; 
+                messageArea.style.color = 'red';
+            }
+        })
+        .catch(err => {
+            messageArea.textContent = '通信エラーが発生しました: ' + err.message;
+            messageArea.style.color = 'red';
+        });
+    });
 });
-
-// シフト期間のセレクトボックス生成
-async function generatePeriodOptions() {
-    const select = document.getElementById('shift-period');
-    select.innerHTML = '';
-
-    // 次の木曜日を探す（あるいは運用に合わせて調整）
-    const today = new Date();
-    const dayOfWeek = today.getDay();
-    const daysUntilThursday = (4 - dayOfWeek + 7) % 7; 
-    // 直近の木曜日を基準とする例
-    let startDate = new Date(today);
-    startDate.setDate(today.getDate() + daysUntilThursday); // 次の木曜
-
-    // 過去・未来含めていくつか選択肢を作る（例として直近のものを表示）
-    // 実際には固定の運用開始日がある場合はそこから計算
-    // ここでは簡易的に「今回の対象期間」として12/18を含むリストを生成する例にします
-    
-    // 【重要】今回の12/18開始の選択肢を明示的に作成する例
-    // 実際の運用に合わせてループ処理などで生成してください
-    const periods = [
-        '2025-12-04',
-        '2025-12-18', // ★今回の対象
-        '2026-01-08'
-    ];
-
-    periods.forEach(dateStr => {
-        const option = document.createElement('option');
-        option.value = dateStr;
-        
-        // 表示ラベルの計算
-        const start = new Date(dateStr);
-        // ★変更点：12/18開始なら21日間(3週間)、それ以外は14日間
-        const daysDuration = (dateStr === '2025-12-18') ? 21 : 14;
-        
-        const end = new Date(start);
-        end.setDate(start.getDate() + daysDuration - 1);
-        
-        option.textContent = `${formatDate(start)} 〜 ${formatDate(end)}`;
-        select.appendChild(option);
-    });
-
-    // 初期表示
-    loadShiftTable();
-}
-
-// シフト入力テーブルの描画
-async function loadShiftTable() {
-    const periodStart = document.getElementById('shift-period').value;
-    const tbody = document.querySelector('#shift-table tbody');
-    tbody.innerHTML = '';
-
-    // 開始日
-    const startDate = new Date(periodStart);
-    
-    // ★変更点：期間の日数判定（12/18開始なら21日分）
-    const daysToShow = (periodStart === '2025-12-18') ? 21 : 14;
-
-    // 既存のシフトデータを取得（修正用）
-    const { data: existingShifts, error } = await supabase
-        .from('shifts')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .gte('date', periodStart);
-
-    // 特別営業日・休業日マスタを取得
-    const { data: specialDays } = await supabase
-        .from('special_days')
-        .select('*');
-
-    // 日付ループ
-    for (let i = 0; i < daysToShow; i++) {
-        const current = new Date(startDate);
-        current.setDate(startDate.getDate() + i);
-        const dateStr = current.toISOString().split('T')[0];
-
-        // 特別日設定の確認
-        const specialSetting = specialDays?.find(d => d.special_date === dateStr);
-        
-        // 休業日（is_openがfalse）なら行を作らない（スキップ）
-        if (specialSetting && specialSetting.is_open === false) {
-            continue;
-        }
-
-        const tr = document.createElement('tr');
-        
-        // 日付セル
-        const tdDate = document.createElement('td');
-        tdDate.textContent = `${current.getMonth() + 1}/${current.getDate()} (${getDayName(current)})`;
-        if (specialSetting) {
-            tdDate.style.color = 'red'; // 特別営業日は赤字など
-        }
-        tr.appendChild(tdDate);
-
-        // 既存データの検索
-        const savedShift = existingShifts?.find(s => s.date === dateStr);
-        const dayVal = savedShift ? savedShift.day_shift : false;
-        const nightVal = savedShift ? savedShift.night_shift : false;
-
-        // 昼シフト入力欄
-        const tdDay = document.createElement('td');
-        const checkDay = document.createElement('input');
-        checkDay.type = 'checkbox';
-        checkDay.className = 'shift-checkbox day-check';
-        checkDay.dataset.date = dateStr;
-        checkDay.checked = dayVal;
-        tdDay.appendChild(checkDay);
-        tr.appendChild(tdDay);
-
-        // 夜シフト入力欄
-        const tdNight = document.createElement('td');
-        
-        // ★変更点：12/30, 12/31 は「昼のみ営業」なので夜の入力を隠す
-        if (dateStr === '2025-12-30' || dateStr === '2025-12-31') {
-            tdNight.textContent = 'ー'; // 入力不可の表示
-            tdNight.style.backgroundColor = '#f0f0f0';
-        } else {
-            const checkNight = document.createElement('input');
-            checkNight.type = 'checkbox';
-            checkNight.className = 'shift-checkbox night-check';
-            checkNight.dataset.date = dateStr;
-            checkNight.checked = nightVal;
-            tdNight.appendChild(checkNight);
-        }
-        tr.appendChild(tdNight);
-
-        tbody.appendChild(tr);
-    }
-}
-
-// シフト提出処理
-async function submitShift() {
-    const periodStart = document.getElementById('shift-period').value;
-    const inputs = document.querySelectorAll('.shift-checkbox'); // 全チェックボックス
-    
-    // データを整形
-    const shiftsToUpsert = [];
-    
-    // 日付ごとにまとめるためのマップ
-    const shiftMap = {};
-
-    inputs.forEach(input => {
-        const date = input.dataset.date;
-        if (!shiftMap[date]) {
-            shiftMap[date] = { user_id: currentUser.id, date: date, day_shift: false, night_shift: false };
-        }
-        
-        if (input.classList.contains('day-check')) {
-            shiftMap[date].day_shift = input.checked;
-        } else if (input.classList.contains('night-check')) {
-            shiftMap[date].night_shift = input.checked;
-        }
-    });
-
-    // 配列に変換
-    Object.values(shiftMap).forEach(item => {
-        shiftsToUpsert.push(item);
-    });
-    
-    // ★重要: 12/30, 31の夜データがUI上にないのでfalseのまま送信される（これでOK）
-
-    // Supabaseへ送信
-    const { data, error } = await supabase
-        .from('shifts')
-        .upsert(shiftsToUpsert, { onConflict: 'user_id, date' });
-
-    if (error) {
-        alert('エラーが発生しました: ' + error.message);
-    } else {
-        alert('シフトを提出しました！');
-    }
-}
-
-// ユーティリティ：日付フォーマット
-function formatDate(date) {
-    return `${date.getMonth() + 1}/${date.getDate()}`;
-}
-
-// ユーティリティ：曜日取得
-function getDayName(date) {
-    const days = ['日', '月', '火', '水', '木', '金', '土'];
-    return days[date.getDay()];
-}

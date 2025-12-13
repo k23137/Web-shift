@@ -2,10 +2,21 @@
 include 'db_connect.php'; // DB接続
 
 // 認証ガード... (省略)
+if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
+    header('Content-Type: application/json');
+    echo json_encode(['error' => '権限がありません']);
+    exit;
+}
 
 $start_date = $_GET['start_date'] ?? null;
-// ... (日付のバリデーションは省略)
-$end_date = date('Y-m-d', strtotime($start_date . ' +13 days'));
+if (!$start_date) {
+    echo json_encode(['error' => '開始日がありません']);
+    exit;
+}
+
+// ★変更点: 12/18開始の場合は21日分、それ以外は14日分
+$add_days = ($start_date === '2025-12-18') ? 20 : 13;
+$end_date = date('Y-m-d', strtotime($start_date . " +$add_days days"));
 
 try {
     // ★★★ job_role も取得するようSQLを変更 ★★★

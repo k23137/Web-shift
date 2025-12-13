@@ -1,123 +1,131 @@
-// js/admin.js
+document.addEventListener('DOMContentLoaded', () => {
+    document.body.classList.add('admin-page');
+    const startDateInput = document.getElementById('start-date-admin');
+    const tableContainer = document.getElementById('admin-table-container');
+    const modal = document.getElementById('comment-modal');
+    const modalTitle = document.getElementById('comment-modal-title');
+    const modalBody = document.getElementById('comment-modal-body');
+    const modalClose = document.getElementById('comment-modal-close');
 
-// Supabase設定（main.jsと同じもの）
-const supabaseUrl = 'YOUR_SUPABASE_URL';
-const supabaseKey = 'YOUR_SUPABASE_ANON_KEY';
-const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+    startDateInput.valueAsDate = new Date();
+    loadAdminData(startDateInput.value);
 
-document.addEventListener('DOMContentLoaded', async () => {
-    // 期間選択肢の生成
-    await generateAdminPeriodOptions();
-
-    // 表示ボタンイベント
-    document.getElementById('load-admin-table').addEventListener('click', renderAdminTable);
-});
-
-// 期間セレクトボックス（main.jsとほぼ同じロジック）
-async function generateAdminPeriodOptions() {
-    const select = document.getElementById('admin-period');
-    // ... main.jsと同様に選択肢を生成 ...
-    // 簡易的に固定リストで実装例を書きます
-    const periods = ['2025-12-04', '2025-12-18', '2026-01-08'];
-    
-    periods.forEach(dateStr => {
-        const option = document.createElement('option');
-        option.value = dateStr;
-        option.textContent = dateStr; // 管理画面は日付表示だけでシンプルに
-        select.appendChild(option);
+    startDateInput.addEventListener('change', () => {
+        loadAdminData(startDateInput.value);
     });
-}
 
-// 管理者テーブル描画
-async function renderAdminTable() {
-    const periodStart = document.getElementById('admin-period').value;
-    const theadRow = document.querySelector('#admin-table thead tr');
-    const tbody = document.querySelector('#admin-table tbody');
-    
-    // クリア
-    theadRow.innerHTML = '<th>スタッフ名</th>';
-    tbody.innerHTML = '';
+    modalClose.addEventListener('click', () => modal.style.display = 'none');
 
-    // ★変更点：期間の日数判定（12/18開始なら21日分）
-    const daysToShow = (periodStart === '2025-12-18') ? 21 : 14;
-    const startDate = new Date(periodStart);
-
-    // 休業日情報の取得
-    const { data: specialDays } = await supabase.from('special_days').select('*');
-
-    // 1. ヘッダー（日付列）の作成
-    const validDates = []; // 営業日だけを格納する配列
-
-    for (let i = 0; i < daysToShow; i++) {
-        const current = new Date(startDate);
-        current.setDate(startDate.getDate() + i);
-        const dateStr = current.toISOString().split('T')[0];
-
-        // 休業日はスキップ
-        const special = specialDays?.find(d => d.special_date === dateStr);
-        if (special && special.is_open === false) {
-            continue;
-        }
-
-        validDates.push(dateStr); // 有効な日付として記録
-
-        const th = document.createElement('th');
-        th.textContent = `${current.getMonth() + 1}/${current.getDate()}`;
-        
-        // ★変更点：12/30, 31の表示調整（昼のみとわかるように色付けなど）
-        if (dateStr === '2025-12-30' || dateStr === '2025-12-31') {
-            th.style.backgroundColor = '#fff3cd'; // 薄い黄色などで注意喚起
-            th.title = "昼のみ営業";
-        }
-        theadRow.appendChild(th);
+    // (1) データ読み込み関数
+    function loadAdminData(startDateString) {
+        if (!startDateString) return;
+        fetch(`api/get_admin_data.php?start_date=${startDateString}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    tableContainer.innerHTML = `<p style="color:red;">${data.error}</p>`;
+                    return;
+                }
+                generateAdminTable(startDateString, data);
+            })
+            .catch(err => {
+                tableContainer.innerHTML = `<p style="color:red;">通信エラー: ${err.message}</p>`;
+            });
     }
 
-    // 2. スタッフとシフトデータの取得
-    // ユーザー一覧
-    const { data: users } = await supabase.from('users').select('*');
-    // シフトデータ
-    const { data: shifts } = await supabase
-        .from('shifts')
-        .select('*')
-        .gte('date', periodStart);
+    // (2) 管理者テーブル生成
+    function generateAdminTable(startDateString, shiftData) {
+        let tableHtml = `
+            <table class="shift-table">
+                <thead>
+                    <tr>
+                        <th>日付</th>
+                        <th>曜日</th>
+                        <th>昼</th>
+                        <th>夜</th>
+                        <th>コメント</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+        let currentDate = new Date(startDateString);
+        let firstThursdayFound = false;
 
-    // 3. 行の生成
-    users.forEach(user => {
-        const tr = document.createElement('tr');
-        
-        // 名前セル
-        const tdName = document.createElement('td');
-        tdName.textContent = user.name;
-        tr.appendChild(tdName);
+        // ★変更点: 12/18開始の場合は21回、それ以外は14回ループ
+        const daysToShow = (startDateString === '2025-12-18') ? 21 : 14;
 
-        // 各日付のセル
-        validDates.forEach(dateStr => {
-            const td = document.createElement('td');
-            
-            // 該当するシフトを探す
-            const shift = shifts.find(s => s.user_id === user.id && s.date === dateStr);
-            
-            let content = '';
-            if (shift) {
-                if (shift.day_shift) content += '昼';
-                if (shift.night_shift) {
-                    if (content) content += '/';
-                    content += '夜';
+        for (let i = 0; i < daysToShow; i++) {
+            const dayOfWeek = currentDate.getDay();
+            const year = currentDate.getFullYear();
+            const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
+            const day = currentDate.getDate().toString().padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`; 
+
+            if (dayOfWeek === 4) {
+                if (firstThursdayFound) {
+                    tableHtml += `<tr class="holiday-gap-row"><td colspan="5"></td></tr>`;
+                }
+                firstThursdayFound = true;
+            }
+
+            let showRow = true;
+            if (SPECIAL_DAYS_MAP.hasOwnProperty(dateStr)) {
+                showRow = SPECIAL_DAYS_MAP[dateStr];
+            } else {
+                if (dayOfWeek === 2 || dayOfWeek === 3) {
+                    showRow = false;
                 }
             }
-            
-            // ★変更点：12/30, 31で「夜」が入っていたらエラー表示または無視するロジック
-            // （提出画面でブロックしているので基本入らないが、表示上も考慮）
-            if ((dateStr === '2025-12-30' || dateStr === '2025-12-31') && shift?.night_shift) {
-                 // 万が一データがあっても表示しない、または注釈をつける
-                 content = content.replace('/夜', '').replace('夜', '');
+
+            if (showRow) {
+                const dayOfWeekString = weekdays[dayOfWeek];
+                const dailyData = shiftData[dateStr] || { day: [], night: [] };
+                tableHtml += `
+                    <tr data-date="${dateStr}">
+                        <td>${month}/${day}</td>
+                        <td>${dayOfWeekString}</td>
+                        <td class="admin-cell">${formatNames(dailyData.day)}</td>
+                        <td class="admin-cell">${formatNames(dailyData.night)}</td>
+                        <td></td>
+                    </tr>
+                `;
             }
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+        tableHtml += `</tbody></table>`;
+        tableContainer.innerHTML = tableHtml;
+    }
 
-            td.textContent = content || '-';
-            td.style.textAlign = 'center';
-            tr.appendChild(td);
+    // (3) 氏名リストフォーマット
+    function formatNames(entries) {
+        if (!entries || entries.length === 0) return '';
+        return entries.map(entry => {
+            const hasComment = entry.comment && entry.comment.trim() !== '';
+            const className = hasComment ? 'has-comment' : '';
+
+            return `<span class="${className}" 
+                        data-name="${escapeHTML(entry.name)}" 
+                        data-comment="${escapeHTML(entry.comment || '')}">
+                        ${escapeHTML(entry.name)}
+                    </span>`;
+        }).join('');
+    }
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>"']/g, function(match) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[match];
         });
+    }
 
-        tbody.appendChild(tr);
+    // (4) コメントクリックでモーダル表示
+    tableContainer.addEventListener('click', (e) => {
+        const target = e.target.closest('span.has-comment');
+        if (target) {
+            const date = target.closest('tr').dataset.date;
+            modalTitle.textContent = `${date} - ${target.dataset.name} さんのコメント`;
+            modalBody.textContent = target.dataset.comment;
+            modal.style.display = 'block';
+        }
     });
-}
+});
