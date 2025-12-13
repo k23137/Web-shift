@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     modalClose.addEventListener('click', () => modal.style.display = 'none');
 
-    // (1) データ読み込み関数
+    // (1) データ読み込み
     function loadAdminData(startDateString) {
         if (!startDateString) return;
         fetch(`api/get_admin_data.php?start_date=${startDateString}`)
@@ -52,7 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
         let currentDate = new Date(startDateString);
         let firstThursdayFound = false;
 
-        // ★変更点: 12/18開始の場合は21回、それ以外は14回ループ
         const daysToShow = (startDateString === '2025-12-18') ? 21 : 14;
 
         for (let i = 0; i < daysToShow; i++) {
@@ -70,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             let showRow = true;
-            if (SPECIAL_DAYS_MAP.hasOwnProperty(dateStr)) {
+            if (typeof SPECIAL_DAYS_MAP !== 'undefined' && SPECIAL_DAYS_MAP.hasOwnProperty(dateStr)) {
                 showRow = SPECIAL_DAYS_MAP[dateStr];
             } else {
                 if (dayOfWeek === 2 || dayOfWeek === 3) {
@@ -81,12 +80,26 @@ document.addEventListener('DOMContentLoaded', () => {
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 const dailyData = shiftData[dateStr] || { day: [], night: [] };
+                
+                // ★変更点：12/31の夜枠の表示制御
+                let nightCellStyle = '';
+                let nightContent = formatNames(dailyData.night);
+                
+                if (dateStr === '2025-12-31') {
+                    // グレーアウトして "-" を表示（または空にする）
+                    nightCellStyle = 'background-color: #f0f0f0; color: #999; text-align: center;';
+                    // もし誰かが間違って入っていても表示はするが、基本は "-"
+                    if (!nightContent) {
+                        nightContent = '-';
+                    }
+                }
+
                 tableHtml += `
                     <tr data-date="${dateStr}">
                         <td>${month}/${day}</td>
                         <td>${dayOfWeekString}</td>
                         <td class="admin-cell">${formatNames(dailyData.day)}</td>
-                        <td class="admin-cell">${formatNames(dailyData.night)}</td>
+                        <td class="admin-cell" style="${nightCellStyle}">${nightContent}</td>
                         <td></td>
                     </tr>
                 `;

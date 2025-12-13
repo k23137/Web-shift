@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const shiftForm = document.getElementById('shift-form');
     const messageArea = document.getElementById('message-area');
 
-    // ★ data-labelを使わないので、シンプルなテーブルHTMLを挿入
+    // テーブル初期化
     tableContainer.innerHTML = ''; 
 
     startDateInput.valueAsDate = new Date();
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let currentDate = new Date(startDateString);
         let firstThursdayFound = false;
 
-        // ★変更点1: 12/18開始の場合は21日(3週間)、それ以外は14日(2週間)
+        // 12/18開始の場合は21日(3週間)、それ以外は14日(2週間)
         const daysToShow = (startDateString === '2025-12-18') ? 21 : 14;
 
         for (let i = 0; i < daysToShow; i++) {
@@ -66,10 +66,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
 
-                // ★変更点2: 12/30, 12/31 の夜は入力不可にする
+                // ★変更点：12/30の制限を削除し、12/31のみ夜を不可にする
                 let nightCellHtml = '<td class="shift-cell" data-shift-type="night"></td>';
-                if (dateStr === '2025-12-30' || dateStr === '2025-12-31') {
-                    // 入力できない見た目にする（クリック不可クラスとスタイル）
+                
+                if (dateStr === '2025-12-31') {
+                    // 12/31の夜だけ入力不可（グレーアウト）
                     nightCellHtml = '<td class="shift-cell disabled-cell" data-shift-type="night" style="background-color: #f0f0f0; cursor: not-allowed; color: #999;">-</td>';
                 }
                 
@@ -94,12 +95,12 @@ document.addEventListener('DOMContentLoaded', () => {
         tableContainer.innerHTML = tableHtml;
     }
 
-    // テーブル内のクリックイベント（イベント委任）
+    // テーブル内のクリックイベント
     tableContainer.addEventListener('click', (e) => {
         
-        // （1）セルのクリック（'○'の付け外し）
+        // （1）セルのクリック
         if (e.target.classList.contains('shift-cell')) {
-            // ★変更点3: disabled-cellクラス（12/30,31夜など）の場合は反応しない
+            // ★変更点：disabled-cell（12/31夜）はクリック無効
             if (e.target.classList.contains('disabled-cell')) {
                 return;
             }
@@ -110,14 +111,13 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // （2）「コメント」ボタン、または「日付」セルのクリック
         const commentBtn = e.target.closest('.comment-btn');
-        // :nth-child(1) は 1番目の <td> (日付セル) を意味します
         const dateCell = e.target.closest('td:nth-child(1)'); 
 
         if (commentBtn || dateCell) {
             const row = e.target.closest('tr'); 
             const commentInput = row.querySelector('.comment-input');
-            const btn = row.querySelector('.comment-btn'); // (非表示でも)ボタンの状態は更新する
-            const dateCellToUpdate = row.querySelector('td:nth-child(1)'); // ★日付セルのスタイルを更新するため
+            const btn = row.querySelector('.comment-btn'); 
+            const dateCellToUpdate = row.querySelector('td:nth-child(1)'); 
             
             const newComment = prompt('コメントを入力してください:', commentInput.value);
             
@@ -126,11 +126,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (newComment.trim() !== '') {
                     btn.textContent = '修正'; 
                     btn.classList.add('filled');
-                    dateCellToUpdate.classList.add('comment-filled'); // ★日付セルにクラス追加
+                    dateCellToUpdate.classList.add('comment-filled'); 
                 } else {
                     btn.textContent = '記入'; 
                     btn.classList.remove('filled');
-                    dateCellToUpdate.classList.remove('comment-filled'); // ★日付セルからクラス削除
+                    dateCellToUpdate.classList.remove('comment-filled'); 
                 }
             }
         }
@@ -143,9 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const submissions = [];
         rows.forEach(row => {
             if (row.dataset.date) {
-                // 夜セルの取得
                 const nightCell = row.querySelector('[data-shift-type="night"]');
-                // disabledでない、かつselectedの場合のみtrue
                 const isNightChecked = nightCell && !nightCell.classList.contains('disabled-cell') && nightCell.classList.contains('selected');
 
                 submissions.push({
