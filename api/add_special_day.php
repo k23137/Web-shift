@@ -26,7 +26,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $stmt = $pdo->prepare(
             "INSERT INTO special_days (special_date, is_open, description) 
              VALUES (:s_date, :is_open, :desc)
-             ON DUPLICATE KEY UPDATE is_open = :is_open, description = :desc"
+             ON CONFLICT (special_date) DO UPDATE SET
+                is_open = EXCLUDED.is_open,
+                description = EXCLUDED.description"
         );
         $stmt->execute([
             ':s_date' => $special_date,

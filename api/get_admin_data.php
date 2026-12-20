@@ -1,5 +1,6 @@
 <?php
 include 'db_connect.php'; // DB接続
+include_once 'submission_period.php';
 
 // 認証ガード... (省略)
 if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
@@ -14,8 +15,8 @@ if (!$start_date) {
     exit;
 }
 
-// ★変更点: 12/18開始の場合は21日分、それ以外は14日分
-$add_days = ($start_date === '2025-12-18') ? 20 : 13;
+$submission_weeks = getSubmissionWeeks($pdo, $start_date);
+$add_days = ($submission_weeks * 7) - 1;
 $end_date = date('Y-m-d', strtotime($start_date . " +$add_days days"));
 
 try {

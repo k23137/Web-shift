@@ -54,9 +54,13 @@ $is_admin = $_SESSION['is_admin'] ?? 0;
         foreach ($special_days_raw as $day) {
             $special_days_map[$day['special_date']] = (bool)$day['is_open'];
         }
+
+        include_once 'api/submission_period.php';
+        $submission_periods_map = getSubmissionPeriodMap($pdo);
     ?>
     <script>
         const SPECIAL_DAYS_MAP = <?php echo json_encode($special_days_map); ?>;
+        const SUBMISSION_PERIODS_MAP = <?php echo json_encode($submission_periods_map); ?>;
     </script>
     <script src="js/main.js"></script>
 </body>

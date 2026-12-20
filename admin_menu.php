@@ -21,6 +21,7 @@ $admin_name = $_SESSION['full_name'] ?? $_SESSION['username'];
         .btn-shift-list { background-color: #007bff; }
         .btn-settings { background-color: #ffc107; color: #333; }
         .btn-settings-days { background-color: #17a2b8; }
+        .btn-submission-period { background-color: #6f42c1; }
         .btn-approvals { background-color: #6c757d; } /* ★新しいボタンスタイル */
     </style>
 </head>
@@ -46,6 +47,10 @@ $admin_name = $_SESSION['full_name'] ?? $_SESSION['username'];
             
             <a href="admin_special_days.php" class="menu-btn btn-settings-days">
                 営業日設定
+            </a>
+
+            <a href="admin_submission_periods.php" class="menu-btn btn-submission-period">
+                シフト提出期間設定
             </a>
         </div>
     </div>

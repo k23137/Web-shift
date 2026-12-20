@@ -36,8 +36,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let currentDate = new Date(startDateString);
         let firstThursdayFound = false;
 
-        // 12/18開始の場合は21日(3週間)、それ以外は14日(2週間)
-        const daysToShow = (startDateString === '2025-12-18') ? 21 : 14;
+        // 管理者が3週間に設定した開始日のみ21日、それ以外は従来どおり14日
+        const submissionWeeks = Number(SUBMISSION_PERIODS_MAP[startDateString] || 2);
+        const daysToShow = submissionWeeks * 7;
 
         for (let i = 0; i < daysToShow; i++) {
             
