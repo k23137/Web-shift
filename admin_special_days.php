@@ -98,7 +98,7 @@ try {
                     <li class="list-group-item">
                         <div>
                             <strong><?php echo htmlspecialchars($day['special_date']); ?></strong>:
-                            <?php if (!$day['is_open']): ?>
+                            <?php if (!filter_var($day['is_open'], FILTER_VALIDATE_BOOLEAN)): ?>
                                 <span style="color: red;">臨時休業</span>
                             <?php elseif ($day['opening_period'] === 'day'): ?>
                                 <span style="color: #b26a00;">昼のみ営業</span>

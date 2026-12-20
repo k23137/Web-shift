@@ -30,7 +30,7 @@ function getSpecialDaysMap(PDO $pdo): array
 
     $specialDays = [];
     foreach ($stmt->fetchAll() as $day) {
-        $isOpen = (bool)$day['is_open'];
+        $isOpen = filter_var($day['is_open'], FILTER_VALIDATE_BOOLEAN);
         $openingPeriod = in_array($day['opening_period'], ['all', 'day', 'night'], true)
             ? $day['opening_period']
             : 'all';
