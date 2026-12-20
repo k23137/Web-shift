@@ -66,12 +66,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             let showRow = true;
+            let openingPeriod = 'all';
             if (SPECIAL_DAYS_MAP.hasOwnProperty(dateStr)) {
-                showRow = SPECIAL_DAYS_MAP[dateStr];
-            } else {
-                if (dayOfWeek === 2 || dayOfWeek === 3) {
-                    showRow = false;
+                const setting = SPECIAL_DAYS_MAP[dateStr];
+                if (typeof setting === 'object' && setting !== null) {
+                    showRow = Boolean(setting.is_open);
+                    openingPeriod = setting.opening_period || 'all';
+                } else {
+                    showRow = Boolean(setting);
                 }
+            } else if (dayOfWeek === 2 || dayOfWeek === 3) {
+                showRow = false;
             }
 
             if (showRow) {
@@ -80,13 +85,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // コメントがあれば日付セルに色を付ける
                 const dateCellClass = myShift.comment ? 'comment-filled' : '';
+                const disabledStyle = 'background-color: #f0f0f0; color: #999; text-align: center;';
+                const dayAvailable = openingPeriod !== 'night';
+                const nightAvailable = openingPeriod !== 'day' && dateStr !== '2025-12-31';
+                const dayContent = dayAvailable ? (myShift.day ? '○' : '') : '-';
+                const nightContent = nightAvailable ? (myShift.night ? '○' : '') : '-';
 
                 tableHtml += `
                     <tr data-date="${dateStr}">
                         <td class="${dateCellClass}" title="${escapeHTML(myShift.comment || '')}">${month}/${day}</td>
                         <td>${dayOfWeekString}</td>
-                        <td class="shift-cell">${myShift.day ? '○' : ''}</td>
-                        <td class="shift-cell">${myShift.night ? '○' : ''}</td>
+                        <td class="shift-cell" style="${dayAvailable ? '' : disabledStyle}">${dayContent}</td>
+                        <td class="shift-cell" style="${nightAvailable ? '' : disabledStyle}">${nightContent}</td>
                     </tr>
                 `;
             }

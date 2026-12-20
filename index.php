@@ -48,12 +48,8 @@ $is_admin = $_SESSION['is_admin'] ?? 0;
     
     <?php
         if (!isset($pdo)) { include 'api/db_connect.php'; }
-        $stmt_days = $pdo->query("SELECT special_date, is_open FROM public.special_days");
-        $special_days_raw = $stmt_days->fetchAll();
-        $special_days_map = [];
-        foreach ($special_days_raw as $day) {
-            $special_days_map[$day['special_date']] = (bool)$day['is_open'];
-        }
+        include_once 'api/special_day_settings.php';
+        $special_days_map = getSpecialDaysMap($pdo);
 
         include_once 'api/submission_period.php';
         $submission_periods_map = getSubmissionPeriodMap($pdo);

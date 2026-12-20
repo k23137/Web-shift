@@ -1,5 +1,6 @@
 <?php
 include 'db_connect.php'; // DB接続 (セッションも開始されます)
+include_once 'special_day_settings.php';
 
 // (1) 認証ガード (API)
 // ログインしていないユーザーからのリクエストは拒否
@@ -22,9 +23,10 @@ if (!$data) {
 }
 
 // (4) データベース処理 (トランザクション開始)
+$specialDays = getSpecialDaysMap($pdo);
 $pdo->beginTransaction();
 try {
-    // データを1行ずつ処理 (14日分ループ)
+    // データを1行ずつ処理
     
     // ★★★ ここからが修正点（PostgreSQLの構文に変更） ★★★
     // MySQL: ON DUPLICATE KEY UPDATE ...
@@ -40,12 +42,33 @@ try {
     // ★★★ 修正ここまで ★★★
 
     foreach ($data as $submission) {
+        $date = $submission['date'] ?? '';
+        if (!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $date)) {
+            throw new Exception('日付の形式が正しくありません。');
+        }
+
+        $dayShift = !empty($submission['day_shift']);
+        $nightShift = !empty($submission['night_shift']);
+
+        // 画面を経由しない送信でも、営業していない時間帯は保存しない
+        if (isset($specialDays[$date])) {
+            $setting = $specialDays[$date];
+            if (!$setting['is_open']) {
+                $dayShift = false;
+                $nightShift = false;
+            } elseif ($setting['opening_period'] === 'day') {
+                $nightShift = false;
+            } elseif ($setting['opening_period'] === 'night') {
+                $dayShift = false;
+            }
+        }
+
         $stmt->execute([
             ':user_id' => $user_id,
-            ':shift_date' => $submission['date'],
-            ':day_shift' => $submission['day_shift'] ? 1 : 0,
-            ':night_shift' => $submission['night_shift'] ? 1 : 0,
-            ':comment' => $submission['comment'] ?: null
+            ':shift_date' => $date,
+            ':day_shift' => $dayShift ? 1 : 0,
+            ':night_shift' => $nightShift ? 1 : 0,
+            ':comment' => !empty($submission['comment']) ? $submission['comment'] : null
         ]);
     }
 

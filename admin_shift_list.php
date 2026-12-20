@@ -58,14 +58,8 @@ $admin_name = $_SESSION['full_name'] ?? $_SESSION['username'];
         // このファイルの上部で既に $pdo は include されていますが、
         // もし `include 'api/db_connect.php';` がなければ追加してください。
         if (!isset($pdo)) { include 'api/db_connect.php'; }
-        
-        $stmt_days = $pdo->query("SELECT special_date, is_open FROM special_days");
-        $special_days_raw = $stmt_days->fetchAll();
-        
-        $special_days_map = [];
-        foreach ($special_days_raw as $day) {
-            $special_days_map[$day['special_date']] = (bool)$day['is_open'];
-        }
+        include_once 'api/special_day_settings.php';
+        $special_days_map = getSpecialDaysMap($pdo);
 
         include_once 'api/submission_period.php';
         $submission_periods_map = getSubmissionPeriodMap($pdo);

@@ -72,36 +72,36 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             let showRow = true;
+            let openingPeriod = 'all';
             if (typeof SPECIAL_DAYS_MAP !== 'undefined' && SPECIAL_DAYS_MAP.hasOwnProperty(dateStr)) {
-                showRow = SPECIAL_DAYS_MAP[dateStr];
-            } else {
-                if (dayOfWeek === 2 || dayOfWeek === 3) {
-                    showRow = false;
+                const setting = SPECIAL_DAYS_MAP[dateStr];
+                if (typeof setting === 'object' && setting !== null) {
+                    showRow = Boolean(setting.is_open);
+                    openingPeriod = setting.opening_period || 'all';
+                } else {
+                    showRow = Boolean(setting);
                 }
+            } else if (dayOfWeek === 2 || dayOfWeek === 3) {
+                showRow = false;
             }
 
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
                 const dailyData = shiftData[dateStr] || { day: [], night: [] };
                 
-                // ★変更点：12/31の夜枠の表示制御
-                let nightCellStyle = '';
-                let nightContent = formatNames(dailyData.night);
-                
-                if (dateStr === '2025-12-31') {
-                    // グレーアウトして "-" を表示（または空にする）
-                    nightCellStyle = 'background-color: #f0f0f0; color: #999; text-align: center;';
-                    // もし誰かが間違って入っていても表示はするが、基本は "-"
-                    if (!nightContent) {
-                        nightContent = '-';
-                    }
-                }
+                const disabledStyle = 'background-color: #f0f0f0; color: #999; text-align: center;';
+                const dayAvailable = openingPeriod !== 'night';
+                const nightAvailable = openingPeriod !== 'day' && dateStr !== '2025-12-31';
+                const dayCellStyle = dayAvailable ? '' : disabledStyle;
+                const nightCellStyle = nightAvailable ? '' : disabledStyle;
+                const dayContent = dayAvailable ? formatNames(dailyData.day) : '-';
+                const nightContent = nightAvailable ? formatNames(dailyData.night) : '-';
 
                 tableHtml += `
                     <tr data-date="${dateStr}">
                         <td>${month}/${day}</td>
                         <td>${dayOfWeekString}</td>
-                        <td class="admin-cell">${formatNames(dailyData.day)}</td>
+                        <td class="admin-cell" style="${dayCellStyle}">${dayContent}</td>
                         <td class="admin-cell" style="${nightCellStyle}">${nightContent}</td>
                         <td></td>
                     </tr>

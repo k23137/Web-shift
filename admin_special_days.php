@@ -13,9 +13,11 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['
 
 // (2) データベースから既存データを読み込む
 include 'api/db_connect.php';
+include_once 'api/special_day_settings.php';
 try {
+    ensureSpecialDayOpeningPeriod($pdo);
     // 既存の特別日設定を取得
-    $stmt_days = $pdo->query("SELECT special_date, is_open, description FROM special_days ORDER BY special_date DESC");
+    $stmt_days = $pdo->query("SELECT special_date, is_open, opening_period, description FROM special_days ORDER BY special_date DESC");
     $special_days = $stmt_days->fetchAll();
 } catch (Exception $e) {
     die("データベースの読み込みに失敗しました: " . $e->getMessage());
@@ -67,7 +69,7 @@ try {
         <div class="settings-card">
             <p style="font-size: 0.9rem; color: #555;">
                 デフォルトの定休日（火・水）を上書きします。<br>
-                例: 火曜日を「臨時営業」に、木曜日を「臨時休業」に設定できます。
+                例: 火曜日を「昼のみ営業」に、木曜日を「臨時休業」に設定できます。
             </p>
             <form action="api/add_special_day.php" method="POST">
                 <div style="margin-bottom: 10px;">
@@ -75,10 +77,12 @@ try {
                     <input type="date" id="special_date" name="special_date" required>
                 </div>
                 <div style="margin-bottom: 10px;">
-                    <label for="is_open">状態:</label>
-                    <select id="is_open" name="is_open" required>
-                        <option value="1">臨時営業日 (定休日だけど開ける)</option>
-                        <option value="0">臨時休業日 (営業日だけど休む)</option>
+                    <label for="status">状態:</label>
+                    <select id="status" name="status" required>
+                        <option value="open_all">終日営業（昼・夜）</option>
+                        <option value="open_day">昼のみ営業</option>
+                        <option value="open_night">夜のみ営業</option>
+                        <option value="closed">臨時休業</option>
                     </select>
                 </div>
                 <div style="margin-bottom: 10px;">
@@ -94,10 +98,14 @@ try {
                     <li class="list-group-item">
                         <div>
                             <strong><?php echo htmlspecialchars($day['special_date']); ?></strong>:
-                            <?php if ($day['is_open']): ?>
-                                <span style="color: green;">臨時営業</span>
-                            <?php else: ?>
+                            <?php if (!$day['is_open']): ?>
                                 <span style="color: red;">臨時休業</span>
+                            <?php elseif ($day['opening_period'] === 'day'): ?>
+                                <span style="color: #b26a00;">昼のみ営業</span>
+                            <?php elseif ($day['opening_period'] === 'night'): ?>
+                                <span style="color: #5b4bb7;">夜のみ営業</span>
+                            <?php else: ?>
+                                <span style="color: green;">終日営業</span>
                             <?php endif; ?>
                             <small style="color: #666;">(<?php echo htmlspecialchars($day['description']); ?>)</small>
                         </div>

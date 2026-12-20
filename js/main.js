@@ -58,30 +58,38 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             let showRow = true;
+            let openingPeriod = 'all';
             if (typeof SPECIAL_DAYS_MAP !== 'undefined' && SPECIAL_DAYS_MAP.hasOwnProperty(dateStr)) {
-                showRow = SPECIAL_DAYS_MAP[dateStr];
-            } else {
-                if (dayOfWeek === 2 || dayOfWeek === 3) {
-                    showRow = false;
+                const setting = SPECIAL_DAYS_MAP[dateStr];
+                // 旧形式（true/false）のデータにも対応
+                if (typeof setting === 'object' && setting !== null) {
+                    showRow = Boolean(setting.is_open);
+                    openingPeriod = setting.opening_period || 'all';
+                } else {
+                    showRow = Boolean(setting);
                 }
+            } else if (dayOfWeek === 2 || dayOfWeek === 3) {
+                showRow = false;
             }
 
             if (showRow) {
                 const dayOfWeekString = weekdays[dayOfWeek];
 
-                // ★変更点：12/30の制限を削除し、12/31のみ夜を不可にする
-                let nightCellHtml = '<td class="shift-cell" data-shift-type="night"></td>';
-                
-                if (dateStr === '2025-12-31') {
-                    // 12/31の夜だけ入力不可（グレーアウト）
-                    nightCellHtml = '<td class="shift-cell disabled-cell" data-shift-type="night" style="background-color: #f0f0f0; cursor: not-allowed; color: #999;">-</td>';
-                }
+                const dayAvailable = openingPeriod !== 'night';
+                const nightAvailable = openingPeriod !== 'day' && dateStr !== '2025-12-31';
+                const disabledStyle = 'background-color: #f0f0f0; cursor: not-allowed; color: #999;';
+                const dayCellHtml = dayAvailable
+                    ? '<td class="shift-cell" data-shift-type="day"></td>'
+                    : `<td class="shift-cell disabled-cell" data-shift-type="day" style="${disabledStyle}" title="夜のみ営業">-</td>`;
+                const nightCellHtml = nightAvailable
+                    ? '<td class="shift-cell" data-shift-type="night"></td>'
+                    : `<td class="shift-cell disabled-cell" data-shift-type="night" style="${disabledStyle}" title="昼のみ営業">-</td>`;
                 
                 tableHtml += `
                     <tr data-date="${dateStr}">
                         <td>${month}/${day}</td>
                         <td>${dayOfWeekString}</td>
-                        <td class="shift-cell" data-shift-type="day"></td>
+                        ${dayCellHtml}
                         ${nightCellHtml}
                         <td>
                             <button type="button" class="comment-btn">記入</button>
@@ -103,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // （1）セルのクリック
         if (e.target.classList.contains('shift-cell')) {
-            // ★変更点：disabled-cell（12/31夜）はクリック無効
+            // 営業していない時間帯はクリック無効
             if (e.target.classList.contains('disabled-cell')) {
                 return;
             }
@@ -146,12 +154,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const submissions = [];
         rows.forEach(row => {
             if (row.dataset.date) {
+                const dayCell = row.querySelector('[data-shift-type="day"]');
                 const nightCell = row.querySelector('[data-shift-type="night"]');
+                const isDayChecked = dayCell && !dayCell.classList.contains('disabled-cell') && dayCell.classList.contains('selected');
                 const isNightChecked = nightCell && !nightCell.classList.contains('disabled-cell') && nightCell.classList.contains('selected');
 
                 submissions.push({
                     date: row.dataset.date,
-                    day_shift: row.querySelector('[data-shift-type="day"]').classList.contains('selected'),
+                    day_shift: isDayChecked,
                     night_shift: isNightChecked,
                     comment: row.querySelector('.comment-input').value
                 });
