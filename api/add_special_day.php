@@ -30,11 +30,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 is_open = EXCLUDED.is_open,
                 description = EXCLUDED.description"
         );
-        $stmt->execute([
-            ':s_date' => $special_date,
-            ':is_open' => ($is_open == '1'), // "1" -> true(1), "0" -> false(0)
-            ':desc' => $description
-        ]);
+        $stmt->bindValue(':s_date', $special_date, PDO::PARAM_STR);
+        $stmt->bindValue(':is_open', $is_open === '1', PDO::PARAM_BOOL);
+        $stmt->bindValue(':desc', $description, PDO::PARAM_STR);
+        $stmt->execute();
 
         header("Location: ../admin_special_days.php?msg_success=" . urlencode($special_date . " の設定を保存しました。"));
         exit;
