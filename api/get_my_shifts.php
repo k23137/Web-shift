@@ -17,9 +17,7 @@ if (!$start_date) {
     exit;
 }
 
-$submission_weeks = getSubmissionWeeks($pdo, $start_date);
-$add_days = ($submission_weeks * 7) - 1;
-$end_date = date('Y-m-d', strtotime($start_date . " +$add_days days"));
+$end_date = getSubmissionEndDate($pdo, $start_date);
 
 $user_id = $_SESSION['user_id']; // ★セッションから自分のIDを取得
 

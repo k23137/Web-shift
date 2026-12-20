@@ -37,8 +37,10 @@ document.addEventListener('DOMContentLoaded', () => {
         let firstThursdayFound = false;
 
         // 管理者が3週間に設定した開始日のみ21日、それ以外は従来どおり14日
-        const submissionWeeks = Number(SUBMISSION_PERIODS_MAP[startDateString] || 2);
-        const daysToShow = submissionWeeks * 7;
+        const configuredEndDate = SUBMISSION_PERIODS_MAP[startDateString];
+        const daysToShow = configuredEndDate
+            ? Math.floor((Date.parse(configuredEndDate) - Date.parse(startDateString)) / 86400000) + 1
+            : 14;
 
         for (let i = 0; i < daysToShow; i++) {
             

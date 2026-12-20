@@ -66,24 +66,28 @@ try {
 
         <div class="settings-card">
             <p style="font-size: 0.9rem; color: #555;">
-                通常の提出期間は2週間です。3週間に延長したい回の「シフト開始日」を登録してください。
+                通常の提出期間は14日間です。臨時に延長する回だけ、シフトの開始日と終了日を登録してください。
             </p>
             <form action="api/set_submission_period.php" method="POST">
                 <div style="margin-bottom: 12px;">
                     <label for="start_date">シフト開始日:</label>
                     <input type="date" id="start_date" name="start_date" required>
                 </div>
-                <button type="submit" class="submit-btn">3週間に設定する</button>
+                <div style="margin-bottom: 12px;">
+                    <label for="end_date">シフト終了日:</label>
+                    <input type="date" id="end_date" name="end_date" required>
+                </div>
+                <button type="submit" class="submit-btn">提出期間を設定する</button>
             </form>
 
             <hr>
-            <h3>3週間に設定済みの開始日</h3>
+            <h3>臨時設定済みの提出期間</h3>
             <ul class="period-list">
-                <?php foreach ($submission_periods as $start_date => $weeks): ?>
+                <?php foreach ($submission_periods as $start_date => $end_date): ?>
                     <li class="period-item">
                         <div>
                             <strong><?php echo htmlspecialchars($start_date); ?></strong>
-                            <span>（<?php echo (int)$weeks; ?>週間）</span>
+                            <span>～ <?php echo htmlspecialchars($end_date); ?></span>
                         </div>
                         <form action="api/delete_submission_period.php" method="POST" onsubmit="return confirm('通常の2週間に戻しますか？');">
                             <input type="hidden" name="start_date" value="<?php echo htmlspecialchars($start_date); ?>">
@@ -92,7 +96,7 @@ try {
                     </li>
                 <?php endforeach; ?>
                 <?php if (empty($submission_periods)): ?>
-                    <li class="period-item">3週間に設定された開始日はありません。</li>
+                    <li class="period-item">臨時設定された提出期間はありません。</li>
                 <?php endif; ?>
             </ul>
         </div>
