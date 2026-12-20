@@ -7,7 +7,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalBody = document.getElementById('comment-modal-body');
     const modalClose = document.getElementById('comment-modal-close');
 
-    startDateInput.valueAsDate = new Date();
+    const requestedStartDate = new URLSearchParams(window.location.search).get('start_date');
+    if (requestedStartDate) {
+        startDateInput.value = requestedStartDate;
+    } else {
+        startDateInput.valueAsDate = new Date();
+    }
     loadAdminData(startDateInput.value);
 
     startDateInput.addEventListener('change', () => {
