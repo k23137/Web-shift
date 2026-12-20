@@ -50,6 +50,6 @@ $full_name = $_SESSION['full_name'] ?? $_SESSION['username'];
         const SPECIAL_DAYS_MAP = <?php echo json_encode($special_days_map); ?>;
         const SUBMISSION_PERIODS_MAP = <?php echo json_encode($submission_periods_map); ?>;
     </script>
-    <script src="js/my_shifts.js"></script> 
+    <script src="js/my_shifts.js?v=<?php echo filemtime(__DIR__ . '/js/my_shifts.js'); ?>"></script> 
 </body>
 </html>

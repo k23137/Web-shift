@@ -62,6 +62,6 @@ $is_admin = $_SESSION['is_admin'] ?? 0;
         const SPECIAL_DAYS_MAP = <?php echo json_encode($special_days_map); ?>;
         const SUBMISSION_PERIODS_MAP = <?php echo json_encode($submission_periods_map); ?>;
     </script>
-    <script src="js/main.js"></script>
+    <script src="js/main.js?v=<?php echo filemtime(__DIR__ . '/js/main.js'); ?>"></script>
 </body>
 </html>
